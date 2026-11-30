@@ -1,3 +1,33 @@
+## Current checkpoint — 2026-11-30: freeze snapshot release picker
+
+Freeze Snapshot preparation can fill its target Release UUID from a dropdown of
+created application and standard releases. GET /api/v1/releases remains the retired
+410 read; the picker uses the current catalog successors
+/api/v1/release-catalog/application and /api/v1/release-catalog/standard through
+same-origin GET /api/release-target-options. Each choice shows version, release
+type, software or customer/project, status and an 8-character UUID summary.
+Selecting a row fills and locks that UUID. "Switch to manual entry and clear
+selected context" clears it. URL initialTarget and typed UUIDs stay available
+until a row is chosen. The list loads only when a public API base is configured.
+It does not grant snapshot permission; the existing command submission gates are
+unchanged. No session secret, identity, database, deployment or real write.
+
+Local frontend tests: 2518 passed, 0 failed, 0 skipped. `npm run build` (Next.js
+16.4.5) completed, including TypeScript. CI run 46462666052 passed frontend,
+backend and Workers. CI acceptance failed only because the isolated Chromium
+job rejected the old Chrome 158.0.8127.37 PKG pin: the official stable URL now
+returns 279409719 bytes, SHA256
+a5504eb77c5d4edf420fe73a893449874ce18567e8100f79c789ece12c295d02, and
+PackageInfo/Distribution version 158.0.8127.89. The pin was updated to that
+exact download. pkgutil, codesign and the binary version check are unchanged
+and still run on the macOS runner. Runs 46465672004 and 46468919001 then
+cancelled the browser job after 15 minutes with zero steps: no hosted macOS
+arm64 runner was acquired. The browser job timeout is now 60 minutes so queue
+time does not consume the whole limit. Runner, permissions, signature checks
+and journey commands are unchanged. No merge and no deployment.
+Overall36/44=82%, business delta 0;
+modules100/100demo/100demo/100/89/60/17; plans100/100/20/33/40/40/0.
+
 ## Current checkpoint — 2026-11-21: synthetic diagnostic final-sync contract
 
 Baseline7d6c04ef8dec71278d82ea8355dc71c4b3d665c2 includes merged PR269.
