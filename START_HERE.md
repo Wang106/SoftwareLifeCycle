@@ -1,4 +1,30 @@
-## Current checkpoint — 2026-11-22: status documents reconciled to baseline 717bf54
+## Current checkpoint — 2026-11-30: main includes merged PR #274
+
+Today's `main` is `92361178493e79ae5e64359ea5bd588cf698e62d`, the merge of PR #274
+from `cursor/freeze-snapshot-release-select-02a4`. PR #274 is already merged.
+This reconciliation does not name its own documentation commit and does not
+change product behavior, the Chrome PKG pin, CI timeouts, secrets, or deployment.
+
+The merged picker lets Freeze Snapshot preparation fill its target Release UUID
+from created application and standard releases. `GET /api/v1/releases` remains
+the retired 410 read. Choices come from
+`/api/v1/release-catalog/application` and `/api/v1/release-catalog/standard`
+through same-origin `GET /api/release-target-options`. A selected row fills and
+locks that UUID. Manual entry, URL `initialTarget`, and typed UUIDs stay
+available until a row is chosen. The picker does not grant snapshot permission.
+Command submission gates are unchanged. The same merged history records the
+official Chrome stable package at 279409719 bytes, SHA256
+`a5504eb77c5d4edf420fe73a893449874ce18567e8100f79c789ece12c295d02`, version
+158.0.8127.89, and a 60-minute isolated Chromium job timeout. Those facts are
+already on main.
+
+Overall remains 36/44=82%, business delta 0;
+modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0.
+
+The 2026-11-22 reconciliation below was written against baseline `717bf54`
+before PR #274 merged. Its wording is unchanged.
+
+## Historical checkpoint — 2026-11-22: status documents reconciled to baseline 717bf54
 
 Reviewed `main` `717bf54c2440fec91734d5b0cf706257c4f679e5`, the merge of PR #270 (`test: preserve diagnostic copy final-sync failures`). This checkpoint does not name the documentation commit that adds it.
 

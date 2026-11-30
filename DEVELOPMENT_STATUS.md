@@ -1,4 +1,62 @@
-## Current checkpoint — 2026-11-22: status documents reconciled to baseline 717bf54
+## Current checkpoint — 2026-11-30: main includes merged PR #274
+
+Today's `main` is `92361178493e79ae5e64359ea5bd588cf698e62d`, the merge of PR #274
+from `cursor/freeze-snapshot-release-select-02a4`. PR #274 is already merged.
+This reconciliation does not name its own documentation commit and does not
+change product behavior, the Chrome PKG pin, CI timeouts, secrets, or deployment.
+
+The merged picker lets Freeze Snapshot preparation fill its target Release UUID
+from created application and standard releases. `GET /api/v1/releases` remains
+the retired 410 read. Choices come from
+`/api/v1/release-catalog/application` and `/api/v1/release-catalog/standard`
+through same-origin `GET /api/release-target-options`. A selected row fills and
+locks that UUID. Manual entry, URL `initialTarget`, and typed UUIDs stay
+available until a row is chosen. The picker does not grant snapshot permission.
+Command submission gates are unchanged. The same merged history records the
+official Chrome stable package at 279409719 bytes, SHA256
+`a5504eb77c5d4edf420fe73a893449874ce18567e8100f79c789ece12c295d02`, version
+158.0.8127.89, and a 60-minute isolated Chromium job timeout. Those facts are
+already on main.
+
+Overall remains 36/44=82%, business delta 0;
+modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0.
+
+The 2026-11-22 reconciliation below was written against baseline `717bf54`
+before PR #274 merged. Its wording is unchanged. The 2026-11-30 picker note is
+also unchanged, including its statement at that time that the picker had not
+been merged.
+
+## Historical checkpoint — 2026-11-30: freeze snapshot release picker
+
+Freeze Snapshot preparation can fill its target Release UUID from a dropdown of
+created application and standard releases. GET /api/v1/releases remains the retired
+410 read; the picker uses the current catalog successors
+/api/v1/release-catalog/application and /api/v1/release-catalog/standard through
+same-origin GET /api/release-target-options. Each choice shows version, release
+type, software or customer/project, status and an 8-character UUID summary.
+Selecting a row fills and locks that UUID. "Switch to manual entry and clear
+selected context" clears it. URL initialTarget and typed UUIDs stay available
+until a row is chosen. The list loads only when a public API base is configured.
+It does not grant snapshot permission; the existing command submission gates are
+unchanged. No session secret, identity, database, deployment or real write.
+
+Local frontend tests: 2518 passed, 0 failed, 0 skipped. `npm run build` (Next.js
+16.4.5) completed, including TypeScript. CI run 46462666052 passed frontend,
+backend and Workers. CI acceptance failed only because the isolated Chromium
+job rejected the old Chrome 158.0.8127.37 PKG pin: the official stable URL now
+returns 279409719 bytes, SHA256
+a5504eb77c5d4edf420fe73a893449874ce18567e8100f79c789ece12c295d02, and
+PackageInfo/Distribution version 158.0.8127.89. The pin was updated to that
+exact download. pkgutil, codesign and the binary version check are unchanged
+and still run on the macOS runner. Runs 46465672004 and 46468919001 then
+cancelled the browser job after 15 minutes with zero steps: no hosted macOS
+arm64 runner was acquired. The browser job timeout is now 60 minutes so queue
+time does not consume the whole limit. Runner, permissions, signature checks
+and journey commands are unchanged. No merge and no deployment.
+Overall36/44=82%, business delta 0;
+modules100/100demo/100demo/100/89/60/17; plans100/100/20/33/40/40/0.
+
+## Historical checkpoint — 2026-11-22: status documents reconciled to baseline 717bf54
 
 Reviewed `main` `717bf54c2440fec91734d5b0cf706257c4f679e5`, the merge of PR #270 (`test: preserve diagnostic copy final-sync failures`). This checkpoint does not name the documentation commit that adds it.
 

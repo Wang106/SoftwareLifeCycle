@@ -1,6 +1,12 @@
 # Project Status
 
-## Current fact — reconciled 2026-11-22
+## Current fact — reconciled 2026-11-30
+
+Today's `main` is `92361178493e79ae5e64359ea5bd588cf698e62d`, the merge of PR #274. PR #274 is already merged. It adds the Freeze Snapshot release picker and, in that same merged history, records the Chrome 158.0.8127.89 package pin and the 60-minute browser job timeout. This section does not change product behavior, CI pins, secrets, or deployment. Fetch `origin/main` again before the next code change.
+
+Roadmap checkboxes remain 36/44 (82%). Seven plans remain 10/10, 4/4, 1/5, 2/6, 2/5, 2/5, 0/6. The 2026-11-22 review below was written against `717bf54` and is kept as that date's record.
+
+## Historical fact — reconciled 2026-11-22
 
 Reviewed baseline: `main` `717bf54c2440fec91734d5b0cf706257c4f679e5` (merge of PR #270). This section does not name the documentation commit that adds it. Fetch `origin/main` again before the next code change; a later push can move the branch.
 
