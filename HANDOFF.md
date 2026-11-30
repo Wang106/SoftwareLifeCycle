@@ -20,7 +20,11 @@ returns 279409719 bytes, SHA256
 a5504eb77c5d4edf420fe73a893449874ce18567e8100f79c789ece12c295d02, and
 PackageInfo/Distribution version 158.0.8127.89. The pin was updated to that
 exact download. pkgutil, codesign and the binary version check are unchanged
-and still run on the macOS runner. No merge and no deployment.
+and still run on the macOS runner. Runs 46465672004 and 46468919001 then
+cancelled the browser job after 15 minutes with zero steps: no hosted macOS
+arm64 runner was acquired. The browser job timeout is now 60 minutes so queue
+time does not consume the whole limit. Runner, permissions, signature checks
+and journey commands are unchanged. No merge and no deployment.
 Overall36/44=82%, business delta 0;
 modules100/100demo/100demo/100/89/60/17; plans100/100/20/33/40/40/0.
 
