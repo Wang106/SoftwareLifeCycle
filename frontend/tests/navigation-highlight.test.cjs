@@ -6,7 +6,7 @@ const ts = require('typescript');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 
-const layout = fs.readFileSync('app/layout.tsx', 'utf8');
+const layout = fs.readFileSync('components/app-shell.tsx', 'utf8');
 const navigation = layout.match(/<nav className="nav">([\s\S]*?)<\/nav>/)[1];
 const destinations = [...navigation.matchAll(/<Link\b[^>]*href="([^"]+)"/g)].map(match => match[1]);
 function harness() {

@@ -2603,5 +2603,9 @@
   "Check original private upload receipt": "查询原私有上传回执",
   "Only a random request ID is retained across refresh. File bytes and identity are not saved. Clearing browser storage or using another browser can bypass this local guard; server permissions still apply.": "刷新后仅保留随机请求 ID，不保存文件内容或身份。清除浏览器存储或使用另一浏览器可绕过此本地防重；服务器权限检查仍生效。",
   "Original receipt component UUID": "原回执组件 UUID",
-  "This original receipt belongs to a different component. It does not confirm an upload to the current declaration.": "此原回执属于另一个组件，不能证明已向当前声明上传。"
+  "This original receipt belongs to a different component. It does not confirm an upload to the current declaration.": "此原回执属于另一个组件，不能证明已向当前声明上传。",
+  "Menu": "菜单",
+  "Close menu": "关闭菜单",
+  "Dismiss navigation": "收起导航",
+  "Primary navigation": "主导航"
 }

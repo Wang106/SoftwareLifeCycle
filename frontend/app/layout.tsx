@@ -1,14 +1,22 @@
-
-import { Localized, LocalizedAttributes } from "../components/localized";
 import './globals.css';
 import { cookies } from 'next/headers';
 import { resolveLocale } from '../lib/i18n';
-import { LanguageProvider } from '../components/localized';
-import { PriorityLink as Link, NavigationPriorityProvider } from '../components/navigation-priority';
+import { LanguageProvider, Localized } from '../components/localized';
+import { NavigationPriorityProvider } from '../components/navigation-priority';
+import { AppShell } from '../components/app-shell';
+
 export async function generateMetadata() {
   const locale = resolveLocale((await cookies()).get('slc_language')?.value);
   return { title: locale === 'zh' ? 'SoftwareLifeCycle · 软件生命周期治理' : 'SoftwareLifeCycle · Software lifecycle governance' };
 }
-export default async function RootLayout({children}:{children:React.ReactNode}){
-const locale = resolveLocale((await cookies()).get('slc_language')?.value);
-return <html lang={locale === 'zh' ? 'zh-CN' : 'en'}><body><LanguageProvider initialLocale={locale}><NavigationPriorityProvider><div className="shell"><aside className="side"><Link allowBackground className="brand" href="/"><Localized>{"SoftwareLifeCycle"}</Localized><span><Localized>{"Automotive Governance"}</Localized></span></Link><nav className="nav"><small><Localized>{"WORKSPACE"}</Localized></small><Link allowBackground highlightCurrent href="/"><Localized>{"Dashboard"}</Localized></Link><Link allowBackground highlightCurrent href="/changes"><Localized>{"Changes"}</Localized></Link><Link allowBackground highlightCurrent href="/testing/dvp"><Localized>{"Testing / DVP"}</Localized></Link><Link allowBackground highlightCurrent href="/testing/releases"><Localized>{"Test Releases"}</Localized></Link><Link allowBackground highlightCurrent href="/releases/standard"><Localized>{"Standard Releases"}</Localized></Link><Link allowBackground highlightCurrent href="/releases/application"><Localized>{"Application Releases"}</Localized></Link><Link allowBackground highlightCurrent href="/issues"><Localized>{"Issues"}</Localized></Link><Link allowBackground highlightCurrent href="/releases/matrix"><Localized>{"Release Matrix"}</Localized></Link><small><Localized>{"ORGANIZATION"}</Localized></small><Link allowBackground highlightCurrent href="/suppliers"><Localized>{"Suppliers"}</Localized></Link><Link allowBackground highlightCurrent href="/customers"><Localized>{"Customers"}</Localized></Link><Link allowBackground highlightCurrent href="/projects"><Localized>{"Projects"}</Localized></Link><small><Localized>{"DELIVERY & PRODUCTION"}</Localized></small><Link allowBackground highlightCurrent href="/distribution/deliveries"><Localized>{"Distribution"}</Localized></Link><Link allowBackground highlightCurrent href="/distribution/authorizations"><Localized>{"Authorizations"}</Localized></Link><Link allowBackground highlightCurrent href="/manufacturing/sites"><Localized>{"Manufacturing Sites"}</Localized></Link><Link allowBackground highlightCurrent href="/deployments"><Localized>{"Deployments"}</Localized></Link><Link allowBackground highlightCurrent href="/production/changeovers"><Localized>{"Software Changeovers"}</Localized></Link><Link allowBackground highlightCurrent href="/production/batches"><Localized>{"Production Batches"}</Localized></Link><small><Localized>{"GOVERNANCE"}</Localized></small><Link allowBackground highlightCurrent href="/approvals"><Localized>{"Approvals"}</Localized></Link><Link allowBackground highlightCurrent href="/release-decisions"><Localized>{"Release Decisions"}</Localized></Link><Link allowBackground highlightCurrent href="/resources"><Localized>{"Resources"}</Localized></Link><Link allowBackground highlightCurrent href="/activity"><Localized>{"Activity"}</Localized></Link></nav><div className="sidefoot"><Localized>{"V1 · Local First"}</Localized></div></aside><main className="main"><header className="appbar"><Link allowBackground className="search" href="/search"><Localized>{"⌕ Search software, release, issue…"}</Localized></Link><div className="appactions"><Link allowBackground href="/account"><Localized>{"Account"}</Localized></Link><Link allowBackground href="/create"><Localized>{"＋ Create"}</Localized></Link><Link allowBackground href="/activity"><Localized>{"◉"}</Localized></Link></div></header><div className="content"><Localized>{children}</Localized></div></main></div></NavigationPriorityProvider></LanguageProvider></body></html>}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = resolveLocale((await cookies()).get('slc_language')?.value);
+  return <html lang={locale === 'zh' ? 'zh-CN' : 'en'}><body>
+    <LanguageProvider initialLocale={locale}>
+      <NavigationPriorityProvider>
+        <AppShell><Localized>{children}</Localized></AppShell>
+      </NavigationPriorityProvider>
+    </LanguageProvider>
+  </body></html>;
+}
