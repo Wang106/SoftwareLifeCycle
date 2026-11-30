@@ -4,6 +4,7 @@ import { Localized, LocalizedAttributes } from "./localized";
 import Link from 'next/link';
 import PrivateDistributionSelector from './private-distribution-selector';
 import PrivateEvidenceSelector from './private-evidence-selector';
+import ReleaseTargetSelector from './release-target-selector';
 import { useEffect, useRef, useState } from 'react';
 import { exportBusinessRecovery, importBusinessRecovery, recoveryTextLimit, type ImportedBusinessRecovery } from '../lib/business-recovery';
 import EvidenceResourceCommandResult from './evidence-resource-command-result';
@@ -26,8 +27,8 @@ const labels: Record<Operation, string> = {
   delivery: 'Create Delivery Package', distribution: 'Record Distribution', authorization: 'Create Production Authorization',
   impact: 'Record Impact Assessment', acceptance: 'Link Acceptance to DVP', resource: 'Register Resource Reference',
 };
-export default function CommandWorkbench({ initialOperation, initialTarget, initialStep, initialContext, selectionEnabled = false, evidenceSelectionEnabled = false, submissionEnabled = false, recoveryEnabled = false, governanceSubmissionEnabled = false, governanceRecoveryEnabled = false, distributionSubmissionEnabled = false, distributionRecoveryEnabled = false, productionSubmissionEnabled = false, productionRecoveryEnabled = false, evidenceSubmissionEnabled = false, evidenceRecoveryEnabled = false, resourceSubmissionEnabled = false, resourceRecoveryEnabled = false }: {
-  initialOperation: Operation; initialTarget: string; initialStep: string; initialContext: Partial<Fields>; selectionEnabled?: boolean; evidenceSelectionEnabled?: boolean; submissionEnabled?: boolean; recoveryEnabled?: boolean; governanceSubmissionEnabled?: boolean; governanceRecoveryEnabled?: boolean; distributionSubmissionEnabled?: boolean; distributionRecoveryEnabled?: boolean; productionSubmissionEnabled?: boolean; productionRecoveryEnabled?: boolean; evidenceSubmissionEnabled?: boolean; evidenceRecoveryEnabled?: boolean; resourceSubmissionEnabled?: boolean; resourceRecoveryEnabled?: boolean;
+export default function CommandWorkbench({ initialOperation, initialTarget, initialStep, initialContext, selectionEnabled = false, evidenceSelectionEnabled = false, releaseSelectionEnabled = false, submissionEnabled = false, recoveryEnabled = false, governanceSubmissionEnabled = false, governanceRecoveryEnabled = false, distributionSubmissionEnabled = false, distributionRecoveryEnabled = false, productionSubmissionEnabled = false, productionRecoveryEnabled = false, evidenceSubmissionEnabled = false, evidenceRecoveryEnabled = false, resourceSubmissionEnabled = false, resourceRecoveryEnabled = false }: {
+  initialOperation: Operation; initialTarget: string; initialStep: string; initialContext: Partial<Fields>; selectionEnabled?: boolean; evidenceSelectionEnabled?: boolean; releaseSelectionEnabled?: boolean; submissionEnabled?: boolean; recoveryEnabled?: boolean; governanceSubmissionEnabled?: boolean; governanceRecoveryEnabled?: boolean; distributionSubmissionEnabled?: boolean; distributionRecoveryEnabled?: boolean; productionSubmissionEnabled?: boolean; productionRecoveryEnabled?: boolean; evidenceSubmissionEnabled?: boolean; evidenceRecoveryEnabled?: boolean; resourceSubmissionEnabled?: boolean; resourceRecoveryEnabled?: boolean;
 }) {
   const [operation, setOperation] = useState<Operation>(initialOperation);
   const [fields, setFields] = useState<Fields>({ ...blankFields, ...initialContext, target: initialTarget, step: initialStep });
@@ -114,6 +115,12 @@ export default function CommandWorkbench({ initialOperation, initialTarget, init
   }
   const selectorKey=JSON.stringify([contextKey,operation,fields.target,operation==='delivery'?[fields.recipientType,fields.recipientCode,fields.purpose]:operation==='impact'?fields.release:operation==='resource'?fields.entityType:null,selectorRevision]);
   const selectorKeyRef=useRef(selectorKey);selectorKeyRef.current=selectorKey;
+  const releaseSelection=useRef(releaseSelectionEnabled);releaseSelection.current=releaseSelectionEnabled;
+  function applyReleaseTarget(id:string){
+    if(!releaseSelection.current||copyPending.current||controller.current||currentKey.current!==contextKey||preparation.current?.operation!=='snapshot'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return false;
+    activeReview.current=null;preparation.current=null;setReview(null);setMessage('');
+    selectionLocksRef.current=['target'];setSelectionLocks(['target']);setFields(current=>({...current,target:id.toLowerCase()}));return true;
+  }
   function applySelection(patch:Partial<Fields>,capturedKey:string){
     if(!( ['approval','acceptance','impact','resource'].includes(operation)?selectionCapability.current.evidence:selectionCapability.current.distribution)||copyPending.current||controller.current||currentKey.current!==contextKey||capturedKey!==selectorKeyRef.current||preparation.current?.operation!==operation)return false;
     const allowed:(keyof Fields)[]=operation==='delivery'?['artifacts','recipientType','recipientCode','purpose']:operation==='distribution'?['recipientType','recipientCode']:operation==='authorization'?['release','customer','project','purpose','site','line']:operation==='approval'?['step']:operation==='acceptance'?['criterion','dvp']:operation==='impact'?['snapshot']:operation==='resource'?['target','entityType']:[];
@@ -158,6 +165,10 @@ export default function CommandWorkbench({ initialOperation, initialTarget, init
       <Localized>{!imported.current&&['approval','acceptance','impact','resource'].includes(operation)&&<>
         <PrivateEvidenceSelector key={selectorKey} contextKey={selectorKey} operation={operation as 'approval'|'acceptance'|'impact'|'resource'} fields={fields} enabled={evidenceSelectionEnabled} locked={locked||copying||selectionLocks.length>0} onApply={applySelection}/>
         {selectionLocks.length>0&&<button type="button" disabled={copying||locked} onClick={manualSelection}><Localized>{'Switch to manual entry and clear selected context'}</Localized></button>}
+      </>}</Localized>
+      <Localized>{!imported.current&&operation==='snapshot'&&<>
+        <ReleaseTargetSelector key={contextKey} contextKey={contextKey} enabled={releaseSelectionEnabled} locked={locked||copying||selectionLocks.includes('target')} target={fields.target} onSelect={applyReleaseTarget}/>
+        {selectionLocks.includes('target')&&<button type="button" disabled={copying||locked} onClick={manualSelection}><Localized>{'Switch to manual entry and clear selected context'}</Localized></button>}
       </>}</Localized>
       <form className="commandform" hidden={imported.current} onSubmit={event => {
         event.preventDefault();
