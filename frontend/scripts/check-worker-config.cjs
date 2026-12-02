@@ -1,6 +1,6 @@
 'use strict';
 const path = require('node:path');
-const sampleApi = 'https://softwarelifecycle-api-test.onrender.com';
+const sampleApi = 'https://softwarelifecycle-api-test-bdce.onrender.com';
 function validateWorkerConfig(config) {
   if (config.name !== 'softwarelifecycle') throw new Error('Unexpected Worker target');
   if (config.preview_urls !== true) {
