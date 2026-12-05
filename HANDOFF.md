@@ -6,7 +6,9 @@ A snapshot freezes from a release's current public artifacts. The Create page (`
 
 Software change requests and DVP plans are not read, required, or created by that freeze. `release_snapshots` has no change-request or DVP foreign key. An existing DVP plan may still belong to a change request, and a later DVP execution may still record a snapshot. Those associations are not prerequisites for freezing. Seeded SCR-142, DVP-PLAN-142 (DVP-031/032/033), and SNAP-008 are unchanged.
 
-Local checks on this branch, not CI: `python3 -m pytest` on `test_snapshot_independent_create.py`, `test_dvp_detail.py`, `test_snapshot_detail.py`, `test_write_contracts.py`, `test_command_retry.py`, and `test_command_audit.py` reported 48 passed. Frontend `node --test` on the create and i18n files reported 174 passed, and on the command and snapshot UI files reported 259 passed. No full-suite CI run is recorded here.
+Local checks on this branch, not CI: `python3 -m pytest` on `test_snapshot_independent_create.py`, `test_dvp_detail.py`, `test_snapshot_detail.py`, `test_write_contracts.py`, `test_command_retry.py`, and `test_command_audit.py` reported 48 passed. Frontend `node --test` on the create and i18n files reported 174 passed, and on the command and snapshot UI files reported 259 passed.
+
+CI run [47500753586](https://github.com/Wang106/SoftwareLifeCycle/actions/runs/47500753586) on `f4175d0` passed backend and frontend. The isolated Chromium journey failed in `e2e/readonly.spec.ts`: opening Freeze Snapshot read `/api/v1/release-catalog/application?limit=100&offset=0` and the matching standard catalog, and the read-only fixture recorded those GETs as unknown. CI acceptance failed only because that browser job failed. The fixture now returns an empty first page for those two exact reads. Any other catalog query, credential, or mutation stays rejected. `node --test e2e/fixture-server.test.cjs` reported 3 passed. The corrected head's CI is not recorded here.
 
 Overall remains 36/44=82%, business delta 0; modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0.
 

@@ -7,7 +7,7 @@ const {existsSync,readFileSync}=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const values=Object.freeze({batchNo:'PB-BROWSER-FIXTURE',deploymentNo:'DEP-BROWSER-FIXTURE',baselineNote:'BROWSER_BASELINE_NOTE 原始',effectiveNote:'BROWSER_EFFECTIVE_NOTE 更正',baselineVersion:'BROWSER-v1',effectiveVersion:'BROWSER-v1',correctionReason:'BROWSER_SYNTHETIC_CORRECTION'});
-const paths=Object.freeze({batchPage:'/production/batches/'+values.batchNo,historyPage:'/deployments/'+values.deploymentNo+'/batches/'+values.batchNo+'/history',batchApi:'/api/v1/batches/'+values.batchNo,historyApi:'/api/v1/deployments/'+values.deploymentNo+'/batches/'+values.batchNo+'/history'});
+const paths=Object.freeze({batchPage:'/production/batches/'+values.batchNo,historyPage:'/deployments/'+values.deploymentNo+'/batches/'+values.batchNo+'/history',batchApi:'/api/v1/batches/'+values.batchNo,historyApi:'/api/v1/deployments/'+values.deploymentNo+'/batches/'+values.batchNo+'/history',applicationCatalog:'/api/v1/release-catalog/application?limit=100&offset=0',standardCatalog:'/api/v1/release-catalog/standard?limit=100&offset=0'});
 const ids=Object.freeze({batch:'11111111-1111-4111-8111-111111111111',release1:'22222222-2222-4222-8222-222222222222',release2:'33333333-3333-4333-8333-333333333333',snapshot1:'44444444-4444-4444-8444-444444444444',snapshot2:'55555555-5555-4555-8555-555555555555',correction:'66666666-6666-4666-8666-666666666666'});
 function historyFixture(){
  const baseline={release_id:ids.release1,version:values.baselineVersion,snapshot_id:ids.snapshot1,snapshot_no:'BROWSER-SNP-1',changeover_id:null,changeover_no:null,started_at:'2026-01-01T00:00:00Z',ended_at:null,note:values.baselineNote};
@@ -21,8 +21,11 @@ async function startFixtureServer(){
  const requests=[],violations=[];let mode='ready';
  const server=http.createServer((req,res)=>{
   const entry={method:req.method,url:req.url,mode};requests.push(entry);
-  // Exact route/method allowlist; no general API, credentials, mutation or control route.
-  if(req.method!=='GET'||![paths.batchApi,paths.historyApi].includes(req.url)||req.headers.authorization||req.headers.cookie){violations.push(entry);res.writeHead(400,{'content-type':'application/json'});res.end(JSON.stringify({error:'synthetic_fixture_rejected'}));return;}
+  // Exact route/method allowlist. Freeze Snapshot preparation may read the first
+  // empty page of each created-release catalog. No general API, credentials, mutation or control route.
+  const catalog=req.url===paths.applicationCatalog?'application':req.url===paths.standardCatalog?'standard':null;
+  if(req.method!=='GET'||!(catalog||[paths.batchApi,paths.historyApi].includes(req.url))||req.headers.authorization||req.headers.cookie){violations.push(entry);res.writeHead(400,{'content-type':'application/json'});res.end(JSON.stringify({error:'synthetic_fixture_rejected'}));return;}
+  if(catalog){res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({kind:catalog,total:0,limit:100,offset:0,next_offset:null,items:[]}));return;}
   if(req.url===paths.historyApi&&mode==='unavailable'){res.writeHead(503,{'content-type':'application/json'});res.end(JSON.stringify({detail:'BROWSER_PRIVATE_UPSTREAM_ERROR'}));return;}
   res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(req.url===paths.batchApi?batchFixture():historyFixture()));
  });
