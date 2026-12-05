@@ -5,7 +5,7 @@
 - Engine: PostgreSQL 16 in local Compose and in CI (`postgres:16` on baseline `717bf54c2440fec91734d5b0cf706257c4f679e5`). The local real-concurrency regression uses 16.15. The previous wording of this bullet recorded a Render inventory of PostgreSQL 18; that live inventory was not rechecked on 2026-11-22.
 - ORM: SQLAlchemy 2.
 - Migration tool: Alembic.
-- Required schema revision in code: `0030_private_upload_sessions`. CI on the baseline above ran an ephemeral migration round trip. No deployed database was queried, and this documentation pass applies no migration.
+- Required schema revision in code: `0031_optional_asr_associations`. It makes an application release's project, customer and standard-release links nullable, and allows an application release without a software product. A standard release still requires `software_id`. Existing bound rows are not rewritten. No deployed database was queried for this change.
 - Local demo startup: migrations, optional idempotent Seed, then API.
 - Production/company rule: use a fresh database and `SEED_ON_STARTUP=false`.
 

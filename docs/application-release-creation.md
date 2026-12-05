@@ -9,11 +9,14 @@ this contract alone is not evidence of successful execution or deployment.
 ## Bounded outcome
 
 The operation creates an empty `APPLICATION` release with original status `DRAFT`
-and one matching `ApplicationReleaseDetail`. It derives the customer from the
-selected project and the software product from one exact `STANDARD` release UUID.
-Names, matching version strings and the latest catalogue entry cannot select a
-different baseline. Client inputs cannot set the customer, product, actor, release
-type, status, approval, snapshot, component or artifact.
+and one matching `ApplicationReleaseDetail`. Project and standard release are
+independently optional. When a project is selected, the customer is derived from
+that project. When a standard release is selected, the software product is derived
+from that exact `STANDARD` release. Choosing neither does not invent a customer,
+project or software product; those fields stay null. Names, matching version
+strings and the latest catalogue entry cannot select a different baseline. Client
+inputs cannot set the customer, product, actor, release type, status, approval,
+snapshot, component or artifact.
 
 The selected standard release may be not yet formally released. A recorded
 revocation still prevents a new association. The context and receipt preserve its
@@ -28,11 +31,16 @@ component editing and binary upload remain separate work.
 
 ## Authorized SSR selection
 
-The optional selector reads `GET /api/v1/application-release-creation/standard-options`
+The creation form's project and standard-release dropdowns read the public
+project catalog and `GET /api/v1/release-catalog/standard`. They load while
+submission is disabled. Each dropdown includes No selection (不选择). Selecting a
+project does not require a standard release, and a standard release can be
+selected with no project.
+
+The signed-in candidate route remains `GET /api/v1/application-release-creation/standard-options`
 through the same-origin POST `/auth/application-release-options` proxy. It uses the
 existing creation switch and approved API/origin binding; disabled configuration
-makes no network request. A project UUID remains an explicit input; this is not a
-project selector or a global software catalog.
+makes no network request. It is not the source of the form dropdowns.
 
 Every page rechecks the authenticated USER/browser session, active project
 CONTRIBUTOR membership, active project/customer and active software visibility
@@ -65,14 +73,16 @@ Routes:
 - `POST /api/v1/releases/application`
 - `GET /api/v1/application-release-creation/receipts/{request_id}`
 
-The private context endpoint accepts one project UUID and one standard-release
-UUID. It returns only that authorized pair and its derived customer/product
-identity; it is not a global customer, project or software selector. The context
-digest binds the reviewed parent facts. A fresh submission must still match that
-context under the transaction's locks.
+The private context endpoint accepts an optional project UUID and an optional
+standard-release UUID. Omitted parameters mean no selection. It returns the
+derived customer and product only for the sides that were selected. Unselected
+sides are JSON null, not placeholder names or sentinel UUIDs. The context digest
+binds those reviewed facts, including the explicit nulls. A fresh submission must
+still match that context under the transaction's locks.
 
-The create request contains a mandatory request UUID, project UUID, standard
-release UUID, version, nullable release notes, reason and expected context digest.
+The create request contains a mandatory request UUID, optional project UUID,
+optional standard release UUID, version, nullable release notes, reason and
+expected context digest. Null project and standard release values are valid.
 Extra fields are rejected. Version and reason have explicit nonblank length and
 text validation; release notes preserve their accepted text. Client and server
 normalization must agree. The client never generates a second request UUID to
@@ -84,14 +94,18 @@ characters; reason and notes may contain LF and TAB but no other control charact
 Unpaired Unicode surrogates and nil UUIDs are rejected. No case-folding or semantic
 version normalization rewrites the identity.
 
-The existing customer-scope model and migration `0024_release_customer_scope`
-remain unchanged. Each new release records a non-null customer scope and its
-matching detail in the same transaction. The existing unique key is software,
-release type, version and customer, not project. Thus different customers may
-reuse a version, while two projects of one customer may not create the same
-software/version pair. A legacy null-scope application with matching stored
-customer/software/version also conflicts. Historical records are not backfilled,
-adopted or overwritten.
+Migration `0031_optional_asr_associations` makes `project_id`, `customer_id`
+and `standard_base_release_id` nullable and allows `releases.software_id` to be
+null for an application release. A standard release still requires a software
+product. When a project is selected, the release still records that project's
+customer scope. When no project is selected, customer scope stays null. The
+existing unique key remains software, release type, version and customer for
+rows that have a software product. A partial unique index covers application
+rows whose software product is null. Different customers may reuse a version,
+while two projects of one customer may not create the same software/version
+pair. Two unbound drafts of the same version also conflict. A legacy null-scope
+application with matching stored customer/software/version also conflicts.
+Historical records are not backfilled, adopted or overwritten.
 
 ## Independent identity and authorization
 

@@ -1,3 +1,16 @@
+## Current checkpoint — 2026-12-05: optional application-release associations
+
+Application-release draft creation now treats project and standard release as independent optional associations. The form at `/releases/application/new` replaces the two UUID text fields with dropdowns. Each includes 不选择 / No selection. Labels show project name and code, or SSR version, software name/code and status, plus an 8-character UUID suffix. Version, release notes and reason stay text fields. The result is still one empty APPLICATION DRAFT: no snapshot, approval, component or upload.
+
+Option lists use `GET /api/v1/organization-views/projects` and `GET /api/v1/release-catalog/standard` through same-origin reads. They do not require the signed-in creation switch. Submission remains gated on identity and configuration. A selected project does not force an SSR, and an SSR can be chosen with no project. Context for an unbound side is explicit null, not a placeholder customer or software product.
+
+Migration `0031_optional_asr_associations` makes the detail's customer, project and standard-release foreign keys nullable, and allows an application release without `software_id`. Standard releases still require a software product. The customer-scope trigger accepts a project-only draft. Existing bound rows are not rewritten. Code readiness requires this revision. The reviewed offline image tools for the older source commit remain pinned to `0030_private_upload_sessions`.
+
+Local checks: backend creation, profile, catalog, domain and boundary tests passed. Frontend creation, proxy, fixture and create-entrypoint tests passed. Offline SQL generation produced 31 upgrade steps, including the new migration. Two local checks failed for this environment rather than the change: Git here rejects `--no-lazy-fetch`, and rewriting a file does not change `mtime_ns`. No PostgreSQL round trip was run here. No CI run, merge or deployment is claimed. AUTH_MODE, SLC_DEPLOY_ENABLED, Wrangler `API_BASE_URL` and secrets were not changed.
+
+Overall remains 36/44=82%, business delta 0;
+modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0.
+
 ## Current checkpoint — 2026-12-05: direct snapshot freeze
 
 Branched from `main` `20239fb9374028ab1a5f1c5e12e3132b4f375247` (merge of PR #273). This package is not merged. It does not change AUTH_MODE, SLC_DEPLOY_ENABLED, secrets, deployment bindings, or roadmap percentages.

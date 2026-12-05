@@ -1,5 +1,12 @@
 # Changelog
 
+## Optional application-release associations — 2026-12-05
+
+- The application-release draft form selects a project and a standard release from dropdowns. Each list includes 不选择 / No selection.
+- Creating a draft no longer requires a project or a standard release. Either, neither, or both may be bound. Version, release notes and reason stay typed fields.
+- Schema `0031_optional_asr_associations` stores a missing association as null. Existing bound rows, including Project X and SSR 5.1.12, are not rewritten.
+- Option lists use the public project and standard-release catalogs, so they can load while online submission stays disabled.
+
 ## Status documents reconciled — 2026-11-22
 
 - Align the current status entries with baseline `717bf54c2440fec91734d5b0cf706257c4f679e5` and CI run `44960639202`. Older checkpoints keep their original wording.

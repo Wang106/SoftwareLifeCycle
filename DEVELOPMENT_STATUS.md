@@ -1,3 +1,7 @@
+## Current checkpoint — 2026-12-05: optional application-release associations
+
+Draft creation accepts a project, a standard release, both, or neither. Dropdowns include 不选择 and use public catalogs. Schema `0031_optional_asr_associations` stores missing links as null. Overall remains 36/44=82%, business delta 0; modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0. No deployment is claimed.
+
 ## Current checkpoint — 2026-12-05: direct snapshot freeze
 
 Branched from `main` `20239fb9374028ab1a5f1c5e12e3132b4f375247` (merge of PR #273). This package is not merged. It does not change AUTH_MODE, SLC_DEPLOY_ENABLED, secrets, deployment bindings, or roadmap percentages.

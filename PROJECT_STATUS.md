@@ -1,5 +1,9 @@
 # Project Status
 
+## Current fact — 2026-12-05: optional application-release associations
+
+Application-release creation no longer requires a project or a standard release. The form dropdowns include 不选择 and load from public catalogs while submission remains disabled. Code schema head is `0031_optional_asr_associations`. Existing bound records are unchanged. Roadmap checkboxes remain 36/44 (82%). This note does not claim CI or a provider deployment.
+
 ## Current fact — 2026-12-05: direct snapshot freeze
 
 Branched from `main` `20239fb9374028ab1a5f1c5e12e3132b4f375247` (merge of PR #273). This package is not merged. It does not change AUTH_MODE, SLC_DEPLOY_ENABLED, secrets, deployment bindings, or roadmap percentages.
