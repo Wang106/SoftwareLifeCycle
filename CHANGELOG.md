@@ -6,6 +6,8 @@
 - Creating a draft no longer requires a project or a standard release. Either, neither, or both may be bound. Version, release notes and reason stay typed fields.
 - Schema `0031_optional_asr_associations` stores a missing association as null. Existing bound rows, including Project X and SSR 5.1.12, are not rewritten.
 - Option lists use the public project and standard-release catalogs, so they can load while online submission stays disabled.
+- CI correction: the option expressions are wrapped in `<Localized>` for the i18n coverage gate, and the offline migration rehearsal plus the read-only PostgreSQL API rehearsal now expect 31 migrations and `0031_optional_asr_associations` instead of the previous 30 and `0030_private_upload_sessions`.
+- CI run 47523565988 on `14ed33b061ac` passed backend, frontend, the isolated Chromium journey and CI acceptance. No deployment is claimed.
 
 ## Status documents reconciled — 2026-11-22
 
