@@ -1,5 +1,11 @@
 # Changelog
 
+## Merges reconciled — 2026-12-05
+
+- PR #272 (intranet Entra email pilot) merged as `2730588`. The macOS browser job had been cancelled for lack of a runner in the previous attempt; the rerun on `01f61ce` passed backend, frontend, the isolated Chromium journey and CI acceptance.
+- PR #277 (loopback verification harness) merged as `665b01f`, with all four required checks green on `527b764`.
+- `scripts/local-harness/` was verified from an empty database: bootstrap, three healthy endpoints, and a full walk producing `Original audit receipt verified` plus a matching receipt lookup.
+
 ## Local verification harness — 2026-12-05
 
 - Add `scripts/local-harness/`, a loopback-only HTTPS stack (stub OIDC provider, API, web) that lets the application-release creation flow be walked end to end without touching a real environment. Runtime keys, certificates and screenshots stay out of Git.
