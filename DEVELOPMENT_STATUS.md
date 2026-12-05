@@ -1,4 +1,18 @@
-## Current checkpoint — 2026-11-30: main includes merged PR #274
+## Current checkpoint — 2026-12-05: direct snapshot freeze
+
+Branched from `main` `20239fb9374028ab1a5f1c5e12e3132b4f375247` (merge of PR #273). This package is not merged. It does not change AUTH_MODE, SLC_DEPLOY_ENABLED, secrets, deployment bindings, or roadmap percentages.
+
+A snapshot freezes from a release's current public artifacts. The Create page (`/create`) opens Freeze Snapshot as its own form at `/commands?operation=snapshot`. A release snapshot history page links to that same form with the release UUID filled in. Preparation uses the existing command prepare-then-submit gate: the public sample can prepare the request, and submission stays disabled unless that signed-in command gate is already on. The backend route remains `POST /api/v1/releases/{release_id}/create-snapshot`.
+
+Software change requests and DVP plans are not read, required, or created by that freeze. `release_snapshots` has no change-request or DVP foreign key. An existing DVP plan may still belong to a change request, and a later DVP execution may still record a snapshot. Those associations are not prerequisites for freezing. Seeded SCR-142, DVP-PLAN-142 (DVP-031/032/033), and SNAP-008 are unchanged.
+
+Local checks on this branch, not CI: `python3 -m pytest` on `test_snapshot_independent_create.py`, `test_dvp_detail.py`, `test_snapshot_detail.py`, `test_write_contracts.py`, `test_command_retry.py`, and `test_command_audit.py` reported 48 passed. Frontend `node --test` on the create and i18n files reported 174 passed, and on the command and snapshot UI files reported 259 passed. No full-suite CI run is recorded here.
+
+Overall remains 36/44=82%, business delta 0; modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0.
+
+The single next step remains: determine the controlled pilot identity provider and environment. Private-upload retention remains a separate undecided blocker.
+
+## Historical checkpoint — 2026-11-30: main includes merged PR #274
 
 Today's `main` is `92361178493e79ae5e64359ea5bd588cf698e62d`, the merge of PR #274
 from `cursor/freeze-snapshot-release-select-02a4`. PR #274 is already merged.
