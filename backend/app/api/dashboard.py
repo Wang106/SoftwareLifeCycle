@@ -86,25 +86,31 @@ def list_application_releases(db: Session = Depends(get_db)):
     details = {row.release_id: row for row in db.scalars(
         select(ApplicationReleaseDetail).where(ApplicationReleaseDetail.release_id.in_(ids))
     ).all()}
-    customer_ids = {row.customer_id for row in details.values()}
-    project_ids = {row.project_id for row in details.values()}
-    base_ids = {row.standard_base_release_id for row in details.values()}
-    customers = {row.id: row for row in db.scalars(select(Customer).where(Customer.id.in_(customer_ids))).all()}
-    projects = {row.id: row for row in db.scalars(select(Project).where(Project.id.in_(project_ids))).all()}
-    bases = {row.id: row for row in db.scalars(select(Release).where(Release.id.in_(base_ids))).all()}
+    customer_ids = {row.customer_id for row in details.values() if row.customer_id}
+    project_ids = {row.project_id for row in details.values() if row.project_id}
+    base_ids = {row.standard_base_release_id for row in details.values() if row.standard_base_release_id}
+    customers = {row.id: row for row in db.scalars(select(Customer).where(Customer.id.in_(customer_ids))).all()} if customer_ids else {}
+    projects = {row.id: row for row in db.scalars(select(Project).where(Project.id.in_(project_ids))).all()} if project_ids else {}
+    bases = {row.id: row for row in db.scalars(select(Release).where(Release.id.in_(base_ids))).all()} if base_ids else {}
     snapshots = db.scalars(select(ReleaseSnapshot).where(ReleaseSnapshot.release_id.in_(ids))
         .order_by(ReleaseSnapshot.release_id, ReleaseSnapshot.snapshot_number.desc())).all()
     latest = {}
     for snapshot in snapshots:
         latest.setdefault(snapshot.release_id, snapshot)
-    return [{
-        "id": str(release.id), "version": release.version, "status": release.status,
-        "customer": customers[details[release.id].customer_id].name if release.id in details else None,
-        "project": projects[details[release.id].project_id].name if release.id in details else None,
-        "base_id": str(details[release.id].standard_base_release_id) if release.id in details else None,
-        "base_version": bases[details[release.id].standard_base_release_id].version if release.id in details else None,
-        "snapshot_no": latest[release.id].snapshot_no if release.id in latest else None,
-    } for release in releases]
+    def listed(release):
+        detail = details.get(release.id)
+        customer = customers.get(detail.customer_id) if detail and detail.customer_id else None
+        project = projects.get(detail.project_id) if detail and detail.project_id else None
+        base = bases.get(detail.standard_base_release_id) if detail and detail.standard_base_release_id else None
+        return {
+            "id": str(release.id), "version": release.version, "status": release.status,
+            "customer": customer.name if customer else None,
+            "project": project.name if project else None,
+            "base_id": str(detail.standard_base_release_id) if detail and detail.standard_base_release_id else None,
+            "base_version": base.version if base else None,
+            "snapshot_no": latest[release.id].snapshot_no if release.id in latest else None,
+        }
+    return [listed(release) for release in releases]
 
 
 @router.get("/releases/application/id/{release_id}")

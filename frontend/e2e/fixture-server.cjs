@@ -7,7 +7,10 @@ const {existsSync,readFileSync}=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const values=Object.freeze({batchNo:'PB-BROWSER-FIXTURE',deploymentNo:'DEP-BROWSER-FIXTURE',baselineNote:'BROWSER_BASELINE_NOTE 原始',effectiveNote:'BROWSER_EFFECTIVE_NOTE 更正',baselineVersion:'BROWSER-v1',effectiveVersion:'BROWSER-v1',correctionReason:'BROWSER_SYNTHETIC_CORRECTION'});
-const paths=Object.freeze({batchPage:'/production/batches/'+values.batchNo,historyPage:'/deployments/'+values.deploymentNo+'/batches/'+values.batchNo+'/history',batchApi:'/api/v1/batches/'+values.batchNo,historyApi:'/api/v1/deployments/'+values.deploymentNo+'/batches/'+values.batchNo+'/history',applicationCatalog:'/api/v1/release-catalog/application?limit=100&offset=0',standardCatalog:'/api/v1/release-catalog/standard?limit=100&offset=0'});
+const paths=Object.freeze({batchPage:'/production/batches/'+values.batchNo,historyPage:'/deployments/'+values.deploymentNo+'/batches/'+values.batchNo+'/history',batchApi:'/api/v1/batches/'+values.batchNo,historyApi:'/api/v1/deployments/'+values.deploymentNo+'/batches/'+values.batchNo+'/history',applicationCatalog:'/api/v1/release-catalog/application?limit=100&offset=0',standardCatalog:'/api/v1/release-catalog/standard?limit=100&offset=0',projectCatalog:'/api/v1/organization-views/projects?limit=100&offset=0'});
+const projectId='f0b3c963-ad97-4a03-b30e-0ba353c51a64',standardId='e3f96a99-609f-4749-8e7c-2d6031b00924',customerId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+function projectCatalogFixture(){return{kind:'projects',total:1,limit:100,offset:0,next_offset:null,items:[{id:projectId,code:'PRJ-X',name:'Project X',status:'ACTIVE',vehicle_platform:'EV Platform X',customer_id:customerId,customer_code:'CUS-001',customer_name:'Customer A',release_id:null,release_version:null,release_status:null,site_count:0}]};}
+function standardCatalogFixture(){return{kind:'standard',total:1,limit:100,offset:0,next_offset:null,items:[{id:standardId,version:'5.1.12',status:'RELEASED',software:{code:'SW-BMS-001',name:'BMS Standard'},supplier:{code:'SUP-001',name:'Supplier A'}}]};}
 const ids=Object.freeze({batch:'11111111-1111-4111-8111-111111111111',release1:'22222222-2222-4222-8222-222222222222',release2:'33333333-3333-4333-8333-333333333333',snapshot1:'44444444-4444-4444-8444-444444444444',snapshot2:'55555555-5555-4555-8555-555555555555',correction:'66666666-6666-4666-8666-666666666666'});
 function historyFixture(){
  const baseline={release_id:ids.release1,version:values.baselineVersion,snapshot_id:ids.snapshot1,snapshot_no:'BROWSER-SNP-1',changeover_id:null,changeover_no:null,started_at:'2026-01-01T00:00:00Z',ended_at:null,note:values.baselineNote};
@@ -23,9 +26,9 @@ async function startFixtureServer(){
   const entry={method:req.method,url:req.url,mode};requests.push(entry);
   // Exact route/method allowlist. Freeze Snapshot preparation may read the first
   // empty page of each created-release catalog. No general API, credentials, mutation or control route.
-  const catalog=req.url===paths.applicationCatalog?'application':req.url===paths.standardCatalog?'standard':null;
+  const catalog=req.url===paths.applicationCatalog?'application':req.url===paths.standardCatalog?'standard':req.url===paths.projectCatalog?'project':null;
   if(req.method!=='GET'||!(catalog||[paths.batchApi,paths.historyApi].includes(req.url))||req.headers.authorization||req.headers.cookie){violations.push(entry);res.writeHead(400,{'content-type':'application/json'});res.end(JSON.stringify({error:'synthetic_fixture_rejected'}));return;}
-  if(catalog){res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({kind:catalog,total:0,limit:100,offset:0,next_offset:null,items:[]}));return;}
+  if(catalog){res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(catalog==='project'?projectCatalogFixture():catalog==='standard'?standardCatalogFixture():{kind:catalog,total:0,limit:100,offset:0,next_offset:null,items:[]}));return;}
   if(req.url===paths.historyApi&&mode==='unavailable'){res.writeHead(503,{'content-type':'application/json'});res.end(JSON.stringify({detail:'BROWSER_PRIVATE_UPSTREAM_ERROR'}));return;}
   res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(req.url===paths.batchApi?batchFixture():historyFixture()));
  });
@@ -56,4 +59,4 @@ async function startApp(createFixture = startFixtureServer){
   return{appOrigin,fixture,stop,logs:()=>logs};
  }catch(error){await stop();throw error;}
 }
-module.exports={paths,values,ids,historyFixture,batchFixture,appEnvironment,startFixtureServer,startApp};
+module.exports={paths,values,ids,historyFixture,batchFixture,projectCatalogFixture,standardCatalogFixture,appEnvironment,startFixtureServer,startApp};

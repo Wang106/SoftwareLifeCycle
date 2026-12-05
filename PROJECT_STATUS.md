@@ -1,5 +1,11 @@
 # Project Status
 
+## Current fact — 2026-12-05: optional application-release associations
+
+Application-release creation no longer requires a project or a standard release. The form dropdowns include 不选择 and load from public catalogs while submission remains disabled. Code schema head is `0031_optional_asr_associations`. Existing bound records are unchanged. Roadmap checkboxes remain 36/44 (82%). This note does not claim CI or a provider deployment.
+
+Two CI-only failures on `46f40d1` are corrected. The new option expressions now sit inside `<Localized>` so the i18n coverage gate passes; option values stay explicit. The offline migration rehearsal and the read-only PostgreSQL API rehearsal still expected 30 migrations and `0030_private_upload_sessions`, so the source receipt was rejected and `/health/ready` answered 503 `database_revision_mismatch`. Both now expect 31 and `0031_optional_asr_associations`; `MIGRATION_COUNT` holds one value for the Python-side checks, and a new test fails when that constant, `migration.REVISION` or the in-container probe drifts from `backend/alembic/versions`. CI run [47523565988](https://github.com/Wang106/SoftwareLifeCycle/actions/runs/47523565988) on `14ed33b061ac` passed all four jobs: backend with PostgreSQL and migrations, frontend tests and Cloudflare production build, the isolated Chromium journey, and CI acceptance. This record is committed before the merge of PR #276. AUTH_MODE, SLC_DEPLOY_ENABLED, Wrangler `API_BASE_URL`, secrets and deployment gates are unchanged.
+
 ## Current fact — 2026-12-05: direct snapshot freeze
 
 Branched from `main` `20239fb9374028ab1a5f1c5e12e3132b4f375247` (merge of PR #273). This package is not merged. It does not change AUTH_MODE, SLC_DEPLOY_ENABLED, secrets, deployment bindings, or roadmap percentages.

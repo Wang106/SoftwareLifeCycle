@@ -428,6 +428,103 @@ def test_standard_options_missing_browser_session_is_denied(creation_db):
     assert not db.in_transaction()
 
 
+@pytest.mark.parametrize('project,standard', [(False, False), (True, False), (False, True), (True, True)])
+def test_project_and_standard_release_are_independently_optional(creation_db, project, standard):
+    db, ids = creation_db
+    if not project:
+        db.get(ProjectMembership, ids['pm']).status = 'SUSPENDED'
+    if not standard:
+        db.get(SoftwareMembership, ids['sm']).status = 'SUSPENDED'
+    db.commit()
+    info = service(db).context(ids['project'] if project else None, ids['standard'] if standard else None, request(db, ids))
+    assert (info['context']['project_id'] is None) is not project
+    assert (info['context']['customer_id'] is None) is not project
+    assert (info['context']['standard_base_release_id'] is None) is not standard
+    assert (info['context']['software_id'] is None) is not standard
+    if not project:
+        assert info['context']['project_name'] is info['context']['customer_name'] is None
+    if not standard:
+        assert info['context']['software_name'] is info['context']['standard_base_status'] is None
+    values = dict(request_id=uuid.uuid4(), project_id=ids['project'] if project else None,
+        standard_base_release_id=ids['standard'] if standard else None, version=f'opt-{project}-{standard}',
+        release_notes=None, reason='Optional association', expected_context_digest=info['context_digest'])
+    result, created = submit(db, ids, values)
+    row = db.get(Release, values['request_id'])
+    detail = db.get(ApplicationReleaseDetail, row.id)
+    assert created and result['applied_status'] == 'DRAFT' and result['release_type'] == 'APPLICATION'
+    assert (detail.project_id == ids['project']) is project
+    assert (detail.standard_base_release_id == ids['standard']) is standard
+    assert (row.software_id == ids['software']) is standard
+    assert (row.customer_scope_id == ids['customer']) is project
+    assert detail.previous_application_release_id is None
+    assert db.scalar(select(func.count()).select_from(ReleaseComponent)) == 0
+    assert db.scalar(select(func.count()).select_from(ReleaseSnapshot)) == 0
+    assert submit(db, ids, values) == (result, False)
+    assert service(db).receipt(values['request_id'], request(db, ids)) == result
+
+
+def test_unbound_duplicate_version_conflicts_without_a_placeholder_parent(creation_db):
+    db, ids = creation_db
+    info = service(db).context(None, None, request(db, ids))
+    values = dict(request_id=uuid.uuid4(), project_id=None, standard_base_release_id=None, version='same-unbound',
+        release_notes=None, reason='First unbound draft', expected_context_digest=info['context_digest'])
+    submit(db, ids, values)
+    again = dict(values, request_id=uuid.uuid4())
+    with pytest.raises(HTTPException) as exc:
+        submit(db, ids, again)
+    assert exc.value.detail == 'asr_version_conflict'
+    assert db.get(Release, again['request_id']) is None
+
+
+def test_explicit_null_associations_validate_and_http_context_omits_them(creation_client):
+    from app.services.application_release_creation import CreateApplicationRelease
+    client, headers, ids = creation_client
+    parsed = CreateApplicationRelease(request_id=uuid.uuid4(), project_id=None, standard_base_release_id=None,
+        version='null-body', release_notes=None, reason='No selection', expected_context_digest='a'*64)
+    assert parsed.project_id is None and parsed.standard_base_release_id is None
+    context = client.get('/api/v1/application-release-creation/context', headers=headers)
+    assert context.status_code == 200, context.text
+    body = context.json()['context']
+    assert body['project_id'] is body['standard_base_release_id'] is body['customer_id'] is body['software_id'] is None
+    only_project = client.get('/api/v1/application-release-creation/context', params={'project_id': str(ids['project'])}, headers=headers)
+    assert only_project.status_code == 200, only_project.text
+    assert only_project.json()['context']['project_id'] == str(ids['project'])
+    assert only_project.json()['context']['standard_base_release_id'] is None
+    only_standard = client.get('/api/v1/application-release-creation/context', params={'standard_base_release_id': str(ids['standard'])}, headers=headers)
+    assert only_standard.status_code == 200, only_standard.text
+    assert only_standard.json()['context']['project_id'] is None
+    assert only_standard.json()['context']['standard_base_release_id'] == str(ids['standard'])
+
+
+def test_existing_bound_project_x_and_ssr_still_read(creation_db):
+    from app.api.dashboard import application_release_profile, list_application_releases
+    from app.api.release_catalog import Filters, release_catalog
+    db, ids = creation_db
+    project_id = uuid.UUID('f0b3c963-ad97-4a03-b30e-0ba353c51a64')
+    standard_id = uuid.UUID('e3f96a99-609f-4749-8e7c-2d6031b00924')
+    supplier_id = db.get(SoftwareProduct, ids['software']).supplier_id
+    software = SoftwareProduct(supplier_id=supplier_id, code='SW-BMS-001', name='BMS Standard', software_type='BMS')
+    project = Project(id=project_id, customer_id=ids['customer'], project_code='PRJ-X', name='Project X')
+    db.add_all([software, project]); db.flush()
+    standard = Release(id=standard_id, software_id=software.id, release_type='STANDARD', version='5.1.12', status='RELEASED')
+    application = Release(software_id=software.id, customer_scope_id=ids['customer'], release_type='APPLICATION', version='2.3.4', status='READY')
+    db.add_all([standard, application]); db.flush()
+    db.add(StandardReleaseDetail(release_id=standard.id))
+    db.add(ApplicationReleaseDetail(release_id=application.id, customer_id=ids['customer'], project_id=project.id, standard_base_release_id=standard.id))
+    db.commit()
+    profile = application_release_profile(application.id, db)
+    assert profile['project'] == {'id': str(project_id), 'code': 'PRJ-X', 'name': 'Project X'}
+    assert profile['base_release']['id'] == str(standard_id)
+    assert profile['base_release']['version'] == '5.1.12'
+    assert profile['software'] == {'code': 'SW-BMS-001', 'name': 'BMS Standard'}
+    listed = next(row for row in list_application_releases(db) if row['id'] == str(application.id))
+    assert listed['project'] == 'Project X' and listed['base_version'] == '5.1.12' and listed['base_id'] == str(standard_id)
+    catalog = next(row for row in release_catalog('application', Filters(limit=100), db)['items'] if row['id'] == str(application.id))
+    assert catalog['project'] == 'Project X' and catalog['base_version'] == '5.1.12' and catalog['base_id'] == str(standard_id)
+    standard_row = next(row for row in release_catalog('standard', Filters(limit=100), db)['items'] if row['id'] == str(standard_id))
+    assert standard_row['version'] == '5.1.12' and standard_row['software'] == {'code': 'SW-BMS-001', 'name': 'BMS Standard'}
+
+
 @pytest.mark.parametrize('kind', ['revoked', 'expired', 'token', 'principal'])
 def test_standard_options_rechecks_browser_session(creation_db, kind):
     db, ids = creation_db

@@ -1,3 +1,12 @@
+## Current checkpoint — 2026-12-05: optional application-release associations
+
+Application-release draft creation can leave the project, the standard release, or both unbound. The form at `/releases/application/new` uses dropdowns with a 不选择 / No selection choice. Labels come from the public project catalog and the standard-release catalog, so the lists load while online submission stays disabled. Version, release notes and reason remain typed fields. The draft is still an empty APPLICATION DRAFT.
+
+Schema head in code is `0031_optional_asr_associations`. Missing associations are null. Existing bound rows are not rewritten. The reviewed offline image pin for the older source commit stays `0030_private_upload_sessions`. No AUTH_MODE, deploy flag, Wrangler API base, secret or production write was changed. This checkpoint does not claim CI or a live deployment.
+
+Overall remains 36/44=82%, business delta 0;
+modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0.
+
 ## Current checkpoint — 2026-12-05: direct snapshot freeze
 
 Branched from `main` `20239fb9374028ab1a5f1c5e12e3132b4f375247` (merge of PR #273). This package is not merged. It does not change AUTH_MODE, SLC_DEPLOY_ENABLED, secrets, deployment bindings, or roadmap percentages.

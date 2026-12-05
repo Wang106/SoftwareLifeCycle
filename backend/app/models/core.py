@@ -49,9 +49,10 @@ class SoftwareProduct(Base):
 class Release(Base):
     __tablename__ = "releases"
     __table_args__ = (CheckConstraint("release_type IN ('STANDARD','APPLICATION')", name="ck_release_type"),
-        CheckConstraint("(release_type = 'APPLICATION' OR customer_scope_id IS NULL) AND (customer_scope_id IS NULL OR customer_scope_id <> '00000000-0000-0000-0000-000000000000')", name="ck_release_customer_scope"))
+        CheckConstraint("(release_type = 'APPLICATION' OR customer_scope_id IS NULL) AND (customer_scope_id IS NULL OR customer_scope_id <> '00000000-0000-0000-0000-000000000000')", name="ck_release_customer_scope"),
+        CheckConstraint("release_type <> 'STANDARD' OR software_id IS NOT NULL", name="ck_release_standard_software"))
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uid)
-    software_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("software_products.id"), nullable=False)
+    software_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("software_products.id"))
     customer_scope_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("customers.id"))
     release_type: Mapped[str] = mapped_column(String(20), nullable=False)
     version: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -73,9 +74,9 @@ class StandardReleaseDetail(Base):
 class ApplicationReleaseDetail(Base):
     __tablename__ = "application_release_details"
     release_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("releases.id"), primary_key=True)
-    customer_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("customers.id"), nullable=False)
-    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id"), nullable=False)
-    standard_base_release_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("releases.id"), nullable=False)
+    customer_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("customers.id"))
+    project_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("projects.id"))
+    standard_base_release_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("releases.id"))
     previous_application_release_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("releases.id"))
 
 class ComponentDefinition(Base):

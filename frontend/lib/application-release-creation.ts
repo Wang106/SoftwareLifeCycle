@@ -1,11 +1,12 @@
 import { validUuid } from './command-draft';
 import { record, exactFields } from './first-command-transport';
-export type Target=Readonly<{project_id:string;standard_base_release_id:string}>;
-export type Context=Readonly<Target & {project_code:string;project_name:string;customer_id:string;customer_code:string;customer_name:string;software_id:string;software_code:string;software_name:string;standard_base_version:string;standard_base_status:string}>;
+export type Target=Readonly<{project_id:string|null;standard_base_release_id:string|null}>;
+export type Context=Readonly<{project_id:string|null;project_code:string|null;project_name:string|null;customer_id:string|null;customer_code:string|null;customer_name:string|null;software_id:string|null;software_code:string|null;software_name:string|null;standard_base_release_id:string|null;standard_base_version:string|null;standard_base_status:string|null}>;
 export type ContextEnvelope=Readonly<{version:1;context:Context;context_digest:string}>;
 export type Body=Readonly<Target & {request_id:string;version:string;release_notes:string|null;reason:string;expected_context_digest:string}>;
 export type Command=Readonly<{context:ContextEnvelope;body:Body}>;
-export type Receipt=Readonly<Body & {release_id:string;release_type:'APPLICATION';applied_status:'DRAFT';customer_id:string;software_id:string;standard_base_version:string;standard_base_status:string;audit_event_no:string;actor_principal_id:string;created_at:string}>;
+export type Receipt=Readonly<Body & {release_id:string;release_type:'APPLICATION';applied_status:'DRAFT';customer_id:string|null;software_id:string|null;standard_base_version:string|null;standard_base_status:string|null;audit_event_no:string;actor_principal_id:string;created_at:string}>;
+const optionalId=(v:unknown):string|null|undefined=>v===null?null:id(v)?v:undefined;
 const id=(v:unknown):v is string=>typeof v==='string'&&validUuid(v)&&v===v.toLowerCase();
 const text=(v:unknown,max:number):v is string=>typeof v==='string'&&v.length<=max&&!/[\p{Cs}\p{Cc}]/u.test(v.replace(/[\n\t]/g,''));
 const canonical=(v:unknown,max:number):v is string=>text(v,max)&&!!v.trim()&&v.trim()===v;
@@ -13,9 +14,23 @@ const digest=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{64}$/.test
 const targetKeys=['project_id','standard_base_release_id'];
 const contextKeys=[...targetKeys,'project_code','project_name','customer_id','customer_code','customer_name','software_id','software_code','software_name','standard_base_version','standard_base_status'];
 const bodyKeys=[...targetKeys,'request_id','version','release_notes','reason','expected_context_digest'];
-export function parseTarget(value:unknown):Target|null{const d=record(value);return d&&exactFields(d,targetKeys)&&id(d.project_id)&&id(d.standard_base_release_id)?Object.freeze({project_id:d.project_id,standard_base_release_id:d.standard_base_release_id}):null;}
+export function parseTarget(value:unknown):Target|null{
+ const d=record(value);if(!d||!exactFields(d,targetKeys))return null;
+ const project_id=optionalId(d.project_id),standard_base_release_id=optionalId(d.standard_base_release_id);
+ return project_id===undefined||standard_base_release_id===undefined?null:Object.freeze({project_id,standard_base_release_id});
+}
 export function parseContext(value:unknown,target:Target):ContextEnvelope|null{
- const e=record(value),c=record(e?.context);if(!parseTarget(target)||!e||!exactFields(e,['version','context','context_digest'])||e.version!==1||!digest(e.context_digest)||!c||!exactFields(c,contextKeys)||c.project_id!==target.project_id||c.standard_base_release_id!==target.standard_base_release_id||!id(c.customer_id)||!id(c.software_id)||(!canonical(c.standard_base_status,30)||c.standard_base_status==='REVOKED')||!['project_code','project_name','customer_code','customer_name','software_code','software_name','standard_base_version'].every(k=>canonical(c[k],1000)))return null;
+ const e=record(value),c=record(e?.context),expected=parseTarget(target);
+ if(!expected||!e||!exactFields(e,['version','context','context_digest'])||e.version!==1||!digest(e.context_digest)||!c||!exactFields(c,contextKeys))return null;
+ const parsed=parseTarget({project_id:c.project_id,standard_base_release_id:c.standard_base_release_id});
+ const customer=optionalId(c.customer_id),software=optionalId(c.software_id);
+ if(!parsed||parsed.project_id!==expected.project_id||parsed.standard_base_release_id!==expected.standard_base_release_id||customer===undefined||software===undefined)return null;
+ const projectBound=parsed.project_id!==null,standardBound=parsed.standard_base_release_id!==null;
+ if(projectBound===(customer===null)||standardBound===(software===null))return null;
+ const textOk=(key:string,bound:boolean)=>bound?canonical(c[key],1000):c[key]===null;
+ if(!['project_code','project_name','customer_code','customer_name'].every(key=>textOk(key,projectBound)))return null;
+ if(!['software_code','software_name','standard_base_version'].every(key=>textOk(key,standardBound)))return null;
+ if(standardBound?!canonical(c.standard_base_status,30)||c.standard_base_status==='REVOKED':c.standard_base_status!==null)return null;
  return Object.freeze({version:1,context:Object.freeze({...c}) as Context,context_digest:e.context_digest});
 }
 export function parseCommand(value:unknown):Command|null{

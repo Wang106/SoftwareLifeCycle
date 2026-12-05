@@ -105,10 +105,11 @@ async function main() {
    const fieldset=html.match(/<fieldset\b[^>]*>[\s\S]*?<\/fieldset>/)?.[0];assert.ok(fieldset);
    assert.ok(!/^<fieldset\b[^>]*\bdisabled(?:[=\s>])/.test(fieldset));
    for(const field of ['project_id','standard_base_release_id','version','release_notes','reason']) {
-    const tag=fieldset.match(new RegExp('<(?:input|textarea)\\b[^>]*id="asr-'+field+'"[^>]*>'))?.[0];
+    const tag=fieldset.match(new RegExp('<(?:input|textarea|select)\\b[^>]*id="asr-'+field+'"[^>]*>'))?.[0];
     assert.ok(tag,`ASR ${language}: editable ${field} exists`);
     assert.ok(!/\b(?:disabled|readonly)(?:[=\s>])/i.test(tag),`ASR ${language}: ${field} remains editable`);
    }
+   assert.ok(html.includes(language==='zh'?'不选择':'No selection'));
    console.log(`Application release creation SSR ${language}: 200, no-store, five editable fields, cannot save online and no upload/send`);
   }
   for(const route of ['application-release-context','application-release-create','application-release-receipt']) {

@@ -20,7 +20,7 @@ def validate_upload_policy(root, scope, max_bytes, total_seconds, idle_seconds, 
 class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://slc:slc_dev_password@localhost:5432/software_lifecycle"
     cors_origins: str = "http://localhost:3000,https://softwarelifecycle.whf969.com"
-    required_db_revision: str = "0030_private_upload_sessions"
+    required_db_revision: str = "0031_optional_asr_associations"
     read_only_mode: bool = False
     auth_mode: Literal["disabled", "oidc"] = "disabled"
     application_component_declaration_enabled: bool = False
