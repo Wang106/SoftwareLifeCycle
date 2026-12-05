@@ -1,6 +1,22 @@
 # Project Status
 
-## Current fact — reconciled 2026-11-30
+## Current fact — 2026-12-05: direct snapshot freeze
+
+Branched from `main` `20239fb9374028ab1a5f1c5e12e3132b4f375247` (merge of PR #273). This package is not merged. It does not change AUTH_MODE, SLC_DEPLOY_ENABLED, secrets, deployment bindings, or roadmap percentages.
+
+A snapshot freezes from a release's current public artifacts. The Create page (`/create`) opens Freeze Snapshot as its own form at `/commands?operation=snapshot`. A release snapshot history page links to that same form with the release UUID filled in. Preparation uses the existing command prepare-then-submit gate: the public sample can prepare the request, and submission stays disabled unless that signed-in command gate is already on. The backend route remains `POST /api/v1/releases/{release_id}/create-snapshot`.
+
+Software change requests and DVP plans are not read, required, or created by that freeze. `release_snapshots` has no change-request or DVP foreign key. An existing DVP plan may still belong to a change request, and a later DVP execution may still record a snapshot. Those associations are not prerequisites for freezing. Seeded SCR-142, DVP-PLAN-142 (DVP-031/032/033), and SNAP-008 are unchanged.
+
+Local checks on this branch, not CI: `python3 -m pytest` on `test_snapshot_independent_create.py`, `test_dvp_detail.py`, `test_snapshot_detail.py`, `test_write_contracts.py`, `test_command_retry.py`, and `test_command_audit.py` reported 48 passed. Frontend `node --test` on the create and i18n files reported 174 passed, and on the command and snapshot UI files reported 259 passed.
+
+CI run [47500753586](https://github.com/Wang106/SoftwareLifeCycle/actions/runs/47500753586) on `f4175d0` passed backend and frontend. The isolated Chromium journey failed in `e2e/readonly.spec.ts`: opening Freeze Snapshot read `/api/v1/release-catalog/application?limit=100&offset=0` and the matching standard catalog, and the read-only fixture recorded those GETs as unknown. CI acceptance failed only because that browser job failed. The fixture now returns an empty first page for those two exact reads. Any other catalog query, credential, or mutation stays rejected. `node --test e2e/fixture-server.test.cjs` reported 3 passed.
+
+CI run [47502123142](https://github.com/Wang106/SoftwareLifeCycle/actions/runs/47502123142) on corrected head `bcae4411a4afe6da615c30cda06b3b5c0908280e` succeeded. Backend, frontend, the isolated Chromium journey, CI acceptance, and the Cloudflare Workers preview build all completed without failures. This package is not merged. Deployment gates and production bindings are unchanged.
+
+Roadmap checkboxes remain 36/44 (82%). Seven plans remain 10/10, 4/4, 1/5, 2/6, 2/5, 2/5, 0/6. Business delta 0. The single next step remains the controlled pilot identity provider and environment. Private-upload retention remains a separate undecided blocker.
+
+## Historical fact — reconciled 2026-11-30
 
 Today's `main` is `92361178493e79ae5e64359ea5bd588cf698e62d`, the merge of PR #274. PR #274 is already merged. It adds the Freeze Snapshot release picker and, in that same merged history, records the Chrome 158.0.8127.89 package pin and the 60-minute browser job timeout. This section does not change product behavior, CI pins, secrets, or deployment. Fetch `origin/main` again before the next code change.
 

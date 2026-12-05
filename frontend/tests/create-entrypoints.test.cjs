@@ -21,6 +21,7 @@ const render = (locale, node) => renderToStaticMarkup(React.createElement(Langua
 const center = locale => render(locale, React.createElement(Page));
 const available = [
   ['Prepare controlled request', '/commands'],
+  ['Freeze Snapshot', '/commands?operation=snapshot'],
   ['Test Release', '/commands?operation=test-release'],
   ['Delivery Packages', '/commands?operation=delivery'],
   ['Production Authorizations', '/commands?operation=authorization'],
@@ -38,6 +39,10 @@ for (const [label, href] of available) {
       assert.ok(link, label);
       assert.ok(link.includes('href="' + href + '"'), link);
       assert.ok(link.includes(locale === 'en' ? 'Open form' : '打开填写表单'));
+      if (label === 'Freeze Snapshot') {
+        const description = 'Freeze a release snapshot directly. A software change request and a DVP plan are not required.';
+        assert.ok(link.includes(locale === 'en' ? description : dictionary[description]));
+      }
     }
   });
 }
@@ -75,7 +80,7 @@ for (const locale of ['en', 'zh']) {
       : '从创建 → 应用发布开始。组件声明成功后，仅在已启用上传且获准的已登录环境中另行确认私有文件上传。资源引用不会上传或存储文件。';
     assert.ok(html.includes(guidance));
     assert.doesNotMatch(html, /File upload is not implemented|文件上传尚未实现/);
-    assert.equal((html.match(/class="createcard"/g) || []).length, 5);
+    assert.equal((html.match(/class="createcard"/g) || []).length, 6);
     assert.doesNotMatch(html, /<form\b|type="file"|<button[^>]*type="submit"|href="[^"]*(?:upload|components\/new)/);
   });
 }
@@ -112,6 +117,7 @@ for (const [label, href] of available.slice(1).filter(([,href]) => href.startsWi
       if (name.endsWith('Enabled')) assert.equal(value, false, name);
     }
     const fields = {
+      snapshot: ['target'],
       'test-release': ['testReleaseNo', 'snapshot', 'actor'],
       delivery: ['packageNo', 'revision', 'recipientType', 'recipientCode'],
       authorization: ['authorizationNo', 'release', 'customer', 'project', 'site', 'line'],
@@ -122,6 +128,16 @@ for (const [label, href] of available.slice(1).filter(([,href]) => href.startsWi
       for (const name of fields) assert.ok(form.includes('name="' + name + '"'), name);
       assert.doesNotMatch(form, /<fieldset[^>]*disabled/);
       assert.doesNotMatch(form, /type="file"|Send confirmed business request|发送已确认的业务请求/);
+      if (operation === 'snapshot') {
+        const notice = 'Freezing a snapshot records the current public artifacts of this release. It does not require a software change request or a DVP plan, and it does not create either record.';
+        assert.ok(form.includes(locale === 'en' ? notice : dictionary[notice]));
+        assert.equal((form.match(/name="criterion"|name="dvp"|name="testReleaseNo"/g) || []).length, 0);
+      }
     }
   });
 }
+test('release snapshot history links to the same direct freeze form', () => {
+  const source = fs.readFileSync('app/releases/[id]/snapshots/page.tsx', 'utf8');
+  assert.match(source, /\/commands\?operation=snapshot&target=\$\{encodeURIComponent\(history\.release\.id\)\}/);
+  assert.match(source, /does not require a software change request or a DVP plan/);
+});
