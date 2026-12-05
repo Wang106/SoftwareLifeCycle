@@ -28,6 +28,8 @@ class SnapshotService:
 
     def _create(self, db, release_id, actor_context, request_id):
         actor = actor_context or ActorContext.legacy(None)
+        # Freeze this release's current public artifacts. Software change
+        # requests and DVP plans are not read, required, or created.
         # Lock the owning row before retry lookup and number allocation. Refresh
         # identity-map state previously loaded by the authorization guard.
         release = db.scalar(select(Release).where(Release.id == release_id)

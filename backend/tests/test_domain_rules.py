@@ -4,9 +4,11 @@ def test_snapshot_service_checks_controlled_artifact_integrity():
     text=Path('app/services/snapshot.py').read_text()
     assert 'missing SHA-256 or distribution policy' in text
 
-def test_application_release_requires_one_standard_base():
+def test_application_release_project_and_standard_base_are_optional():
     text=Path('app/models/core.py').read_text()
-    assert 'standard_base_release_id' in text and 'nullable=False' in text
+    assert 'standard_base_release_id: Mapped[uuid.UUID | None]' in text
+    assert 'project_id: Mapped[uuid.UUID | None]' in text
+    assert 'software_id: Mapped[uuid.UUID | None]' in text
 
 def test_snapshot_hash_includes_distribution_policy():
     text=Path('app/services/snapshot.py').read_text()

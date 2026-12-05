@@ -16,6 +16,24 @@ test('preflight rejects lone surrogates and control characters without normalizi
 
 test('recovery-only controller closes create before lookup and through every failed lookup',async()=>{const a=load();for(const mode of ['before','missing','lost','disabled']){const s=new a.CreationSubmission(command(),true,true);let writes=0;const f=async url=>{if(url.endsWith('-create'))writes++;if(mode==='lost')throw Error('lost');return Response.json({error:'target_not_found'},{status:404});};if(mode!=='before')await s.recover(mode!=='disabled',f);await s.send(true,f);assert.equal(writes,0,mode);}});
 
+test('null project and standard release are a valid target and digest, while a partial side is rejected',async()=>{
+ const a=load();
+ const neither={project_id:null,standard_base_release_id:null};
+ assert.deepEqual(a.parseTarget(neither),neither);
+ assert.equal(a.parseTarget({project_id:'',standard_base_release_id:null}),null);
+ const context={version:1,context:{project_id:null,project_code:null,project_name:null,customer_id:null,customer_code:null,customer_name:null,software_id:null,software_code:null,software_name:null,standard_base_release_id:null,standard_base_version:null,standard_base_status:null},context_digest:'a'.repeat(64)};
+ context.context_digest=require('node:crypto').createHash('sha256').update(JSON.stringify({context:Object.fromEntries(Object.entries(context.context).sort(([a,],[b])=>a.localeCompare(b))),version:1})).digest('hex');
+ assert.ok(a.parseContext(context,neither));
+ assert.equal(await a.verifyContextDigest(a.parseContext(context,neither)),true);
+ const projectOnly={...context,context:{...context.context,project_id:id(1),project_code:'PRJ-X',project_name:'Project X',customer_id:id(3),customer_code:'C',customer_name:'Customer'}};
+ projectOnly.context_digest=require('node:crypto').createHash('sha256').update(JSON.stringify({context:Object.fromEntries(Object.entries(projectOnly.context).sort(([a,],[b])=>a.localeCompare(b))),version:1})).digest('hex');
+ assert.ok(a.parseContext(projectOnly,{project_id:id(1),standard_base_release_id:null}));
+ assert.equal(a.parseContext({...projectOnly,context:{...projectOnly.context,customer_id:null}},{project_id:id(1),standard_base_release_id:null}),null);
+ const body={request_id:id(5),...neither,version:'v2',release_notes:null,reason:'Create draft',expected_context_digest:context.context_digest};
+ const command={context,body};assert.ok(a.parseCommand(command));
+ const receipt={...body,release_id:id(5),release_type:'APPLICATION',applied_status:'DRAFT',customer_id:null,software_id:null,standard_base_version:null,standard_base_status:null,audit_event_no:'EVT-ASR-'+id(5).replaceAll('-',''),actor_principal_id:id(7),created_at:'2026-11-13T12:00:00Z'};
+ assert.ok(a.parseReceipt(receipt,command,id(7)));
+});
 test('SSR options bind exact project, bounded cursor and ordered visible identities',()=>{
  const a=load(),q={project_id:id(1),limit:25,after:null};
  assert.deepEqual(a.parseOptionsQuery(q),q);

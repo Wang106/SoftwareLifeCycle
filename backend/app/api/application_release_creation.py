@@ -28,10 +28,23 @@ def standard_options(request: Request, db: Session = Depends(get_db)):
     return ApplicationReleaseCreationService(db).standard_options(project_id, request, limit=limit, after=after)
 
 
+def _optional_association(value):
+    parsed = CreateApplicationRelease.canonical_uuid(value)
+    return None if parsed is None else uuid.UUID(str(parsed))
+
+
 @router.get('/application-release-creation/context')
-def creation_context(project_id: uuid.UUID, standard_base_release_id: uuid.UUID,
-                     request: Request, db: Session = Depends(get_db)):
-    return ApplicationReleaseCreationService(db).context(project_id, standard_base_release_id, request)
+def creation_context(request: Request, db: Session = Depends(get_db)):
+    try:
+        pairs = list(request.query_params.multi_items())
+        values = dict(pairs)
+        if len(pairs) != len(values) or set(values) - {'project_id', 'standard_base_release_id'}:
+            raise ValueError('unexpected query fields')
+        project_id = _optional_association(values.get('project_id'))
+        standard_id = _optional_association(values.get('standard_base_release_id'))
+    except (TypeError, ValueError):
+        raise HTTPException(422, 'invalid_asr_request')
+    return ApplicationReleaseCreationService(db).context(project_id, standard_id, request)
 
 
 @router.post('/releases/application', status_code=201)

@@ -1,4 +1,65 @@
-## Current checkpoint — 2026-11-30: freeze snapshot release picker
+## Current checkpoint — 2026-12-05: optional application-release associations
+
+Application-release draft creation now treats project and standard release as independent optional associations. The form at `/releases/application/new` replaces the two UUID text fields with dropdowns. Each includes 不选择 / No selection. Labels show project name and code, or SSR version, software name/code and status, plus an 8-character UUID suffix. Version, release notes and reason stay text fields. The result is still one empty APPLICATION DRAFT: no snapshot, approval, component or upload.
+
+Option lists use `GET /api/v1/organization-views/projects` and `GET /api/v1/release-catalog/standard` through same-origin reads. They do not require the signed-in creation switch. Submission remains gated on identity and configuration. A selected project does not force an SSR, and an SSR can be chosen with no project. Context for an unbound side is explicit null, not a placeholder customer or software product.
+
+Migration `0031_optional_asr_associations` makes the detail's customer, project and standard-release foreign keys nullable, and allows an application release without `software_id`. Standard releases still require a software product. The customer-scope trigger accepts a project-only draft. Existing bound rows are not rewritten. Code readiness requires this revision. The reviewed offline image tools for the older source commit remain pinned to `0030_private_upload_sessions`.
+
+Local checks: backend creation, profile, catalog, domain and boundary tests passed. Frontend creation, proxy, fixture and create-entrypoint tests passed. Offline SQL generation produced 31 upgrade steps, including the new migration. Two local checks failed for this environment rather than the change: Git here rejects `--no-lazy-fetch`, and rewriting a file does not change `mtime_ns`. No PostgreSQL round trip was run here. No CI run, merge or deployment is claimed. AUTH_MODE, SLC_DEPLOY_ENABLED, Wrangler `API_BASE_URL` and secrets were not changed.
+
+Two CI-only failures on `46f40d1` are corrected. The new option expressions now sit inside `<Localized>` so the i18n coverage gate passes; option values stay explicit. The offline migration rehearsal and the read-only PostgreSQL API rehearsal still expected 30 migrations and `0030_private_upload_sessions`, so the source receipt was rejected and `/health/ready` answered 503 `database_revision_mismatch`. Both now expect 31 and `0031_optional_asr_associations`; `MIGRATION_COUNT` holds one value for the Python-side checks, and a new test fails when that constant, `migration.REVISION` or the in-container probe drifts from `backend/alembic/versions`. CI run [47523565988](https://github.com/Wang106/SoftwareLifeCycle/actions/runs/47523565988) on `14ed33b061ac` passed all four jobs: backend with PostgreSQL and migrations, frontend tests and Cloudflare production build, the isolated Chromium journey, and CI acceptance. This record is committed before the merge of PR #276. AUTH_MODE, SLC_DEPLOY_ENABLED, Wrangler `API_BASE_URL`, secrets and deployment gates are unchanged.
+
+Overall remains 36/44=82%, business delta 0;
+modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0.
+
+## Current checkpoint — 2026-12-05: direct snapshot freeze
+
+Branched from `main` `20239fb9374028ab1a5f1c5e12e3132b4f375247` (merge of PR #273). This package is not merged. It does not change AUTH_MODE, SLC_DEPLOY_ENABLED, secrets, deployment bindings, or roadmap percentages.
+
+A snapshot freezes from a release's current public artifacts. The Create page (`/create`) opens Freeze Snapshot as its own form at `/commands?operation=snapshot`. A release snapshot history page links to that same form with the release UUID filled in. Preparation uses the existing command prepare-then-submit gate: the public sample can prepare the request, and submission stays disabled unless that signed-in command gate is already on. The backend route remains `POST /api/v1/releases/{release_id}/create-snapshot`.
+
+Software change requests and DVP plans are not read, required, or created by that freeze. `release_snapshots` has no change-request or DVP foreign key. An existing DVP plan may still belong to a change request, and a later DVP execution may still record a snapshot. Those associations are not prerequisites for freezing. Seeded SCR-142, DVP-PLAN-142 (DVP-031/032/033), and SNAP-008 are unchanged.
+
+Local checks on this branch, not CI: `python3 -m pytest` on `test_snapshot_independent_create.py`, `test_dvp_detail.py`, `test_snapshot_detail.py`, `test_write_contracts.py`, `test_command_retry.py`, and `test_command_audit.py` reported 48 passed. Frontend `node --test` on the create and i18n files reported 174 passed, and on the command and snapshot UI files reported 259 passed.
+
+CI run [47500753586](https://github.com/Wang106/SoftwareLifeCycle/actions/runs/47500753586) on `f4175d0` passed backend and frontend. The isolated Chromium journey failed in `e2e/readonly.spec.ts`: opening Freeze Snapshot read `/api/v1/release-catalog/application?limit=100&offset=0` and the matching standard catalog, and the read-only fixture recorded those GETs as unknown. CI acceptance failed only because that browser job failed. The fixture now returns an empty first page for those two exact reads. Any other catalog query, credential, or mutation stays rejected. `node --test e2e/fixture-server.test.cjs` reported 3 passed.
+
+CI run [47502123142](https://github.com/Wang106/SoftwareLifeCycle/actions/runs/47502123142) on corrected head `bcae4411a4afe6da615c30cda06b3b5c0908280e` succeeded. Backend, frontend, the isolated Chromium journey, CI acceptance, and the Cloudflare Workers preview build all completed without failures. This package is not merged. Deployment gates and production bindings are unchanged.
+
+Overall remains 36/44=82%, business delta 0; modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0.
+
+The single next step remains: determine the controlled pilot identity provider and environment. Private-upload retention remains a separate undecided blocker.
+
+## Historical checkpoint — 2026-11-30: main includes merged PR #274
+
+Today's `main` is `92361178493e79ae5e64359ea5bd588cf698e62d`, the merge of PR #274
+from `cursor/freeze-snapshot-release-select-02a4`. PR #274 is already merged.
+This reconciliation does not name its own documentation commit and does not
+change product behavior, the Chrome PKG pin, CI timeouts, secrets, or deployment.
+
+The merged picker lets Freeze Snapshot preparation fill its target Release UUID
+from created application and standard releases. `GET /api/v1/releases` remains
+the retired 410 read. Choices come from
+`/api/v1/release-catalog/application` and `/api/v1/release-catalog/standard`
+through same-origin `GET /api/release-target-options`. A selected row fills and
+locks that UUID. Manual entry, URL `initialTarget`, and typed UUIDs stay
+available until a row is chosen. The picker does not grant snapshot permission.
+Command submission gates are unchanged. The same merged history records the
+official Chrome stable package at 279409719 bytes, SHA256
+`a5504eb77c5d4edf420fe73a893449874ce18567e8100f79c789ece12c295d02`, version
+158.0.8127.89, and a 60-minute isolated Chromium job timeout. Those facts are
+already on main.
+
+Overall remains 36/44=82%, business delta 0;
+modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0.
+
+The 2026-11-22 reconciliation below was written against baseline `717bf54`
+before PR #274 merged. Its wording is unchanged. The 2026-11-30 picker note is
+also unchanged, including its statement at that time that the picker had not
+been merged.
+
+## Historical checkpoint — 2026-11-30: freeze snapshot release picker
 
 Freeze Snapshot preparation can fill its target Release UUID from a dropdown of
 created application and standard releases. GET /api/v1/releases remains the retired
@@ -28,7 +89,21 @@ and journey commands are unchanged. No merge and no deployment.
 Overall36/44=82%, business delta 0;
 modules100/100demo/100demo/100/89/60/17; plans100/100/20/33/40/40/0.
 
-## Current checkpoint — 2026-11-21: synthetic diagnostic final-sync contract
+## Historical checkpoint — 2026-11-22: status documents reconciled to baseline 717bf54
+
+Reviewed `main` `717bf54c2440fec91734d5b0cf706257c4f679e5`, the merge of PR #270 (`test: preserve diagnostic copy final-sync failures`). This checkpoint does not name the documentation commit that adds it.
+
+CI run [44960639202](https://github.com/Wang106/SoftwareLifeCycle/actions/runs/44960639202) on that baseline succeeded on the first attempt. Frontend `npm test` reported 2505 passed, 0 failed, 0 skipped. Backend JUnit `tests` was 8097 with 0 failures, 0 errors and 0 skips; `scripts/ci/check_backend_report.py` on the saved `backend.xml` reported `4530 passed, 411 PostgreSQL-module cases, no skips`. These are test counts, not coverage. The browser job used Chrome 158.0.8127.37 with the sandbox enabled and passed 4 upload, 16 read-only and 16 component synthetic journeys. Browser stage remains 1/4. Actions deployment [44961710349](https://github.com/Wang106/SoftwareLifeCycle/actions/runs/44961710349) and continuation [44961710468](https://github.com/Wang106/SoftwareLifeCycle/actions/runs/44961710468) skipped. Cloudflare and Render were not probed, so the live version of this baseline is unknown.
+
+Code at this baseline reports application version `0.18.50` and required Alembic revision `0030_private_upload_sessions`. Default-off private HTTP upload code is present. Real OIDC, a pilot environment, multi-user browser acceptance and company operations remain unaccepted. Overall remains 36/44=82%, business delta 0; modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0.
+
+Single next step: determine the controlled pilot identity provider and environment. The open inputs are the issuer, audience, JWKS, callback, an environment isolated from the public sample, and who may configure them. This checkpoint does not choose those values.
+
+Separate undecided blocker: private-upload retention location, access, whether real data is included, duration, and custody of the trusted inventory. Those parameters are not selected here.
+
+Entries below keep their original wording, including “Draft only” and older next steps.
+
+## Historical checkpoint — 2026-11-21: synthetic diagnostic final-sync contract
 
 Baseline7d6c04ef8dec71278d82ea8355dc71c4b3d665c2 includes merged PR269.
 Main CI44956177053 first attempt four jobs passed; same-head Workers passed.

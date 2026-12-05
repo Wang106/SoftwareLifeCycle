@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { Localized } from '../../components/localized';
 
 const forms = [
-  { title: 'Application Release', description: 'Prepare an empty application release draft from an exact project and standard release.', href: '/releases/application/new' },
+  { title: 'Freeze Snapshot', description: 'Freeze a release snapshot directly. A software change request and a DVP plan are not required.', href: '/commands?operation=snapshot' },
+  { title: 'Application Release', description: 'Prepare an empty application release draft. Project and standard release are optional.', href: '/releases/application/new' },
   { title: 'Prepare controlled request', description: 'Choose from fourteen existing lifecycle request forms.', href: '/commands' },
   { title: 'Test Release', description: 'Prepare a test release draft from an exact frozen snapshot.', href: '/commands?operation=test-release' },
   { title: 'Delivery Packages', description: 'Prepare a recipient-specific delivery package revision.', href: '/commands?operation=delivery' },

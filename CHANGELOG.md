@@ -1,10 +1,25 @@
 # Changelog
 
+## Optional application-release associations — 2026-12-05
+
+- The application-release draft form selects a project and a standard release from dropdowns. Each list includes 不选择 / No selection.
+- Creating a draft no longer requires a project or a standard release. Either, neither, or both may be bound. Version, release notes and reason stay typed fields.
+- Schema `0031_optional_asr_associations` stores a missing association as null. Existing bound rows, including Project X and SSR 5.1.12, are not rewritten.
+- Option lists use the public project and standard-release catalogs, so they can load while online submission stays disabled.
+- CI correction: the option expressions are wrapped in `<Localized>` for the i18n coverage gate, and the offline migration rehearsal plus the read-only PostgreSQL API rehearsal now expect 31 migrations and `0031_optional_asr_associations` instead of the previous 30 and `0030_private_upload_sessions`.
+- CI run 47523565988 on `14ed33b061ac` passed backend, frontend, the isolated Chromium journey and CI acceptance. No deployment is claimed.
+
 ## Intranet Entra email pilot — 2026-11-23
 
 - Add an opt-in intranet pilot profile for Microsoft Entra ID. Default compose behavior is unchanged.
 - Pre-register company mailboxes and match them case-insensitively within the configured domains and Entra tenant. Access does not depend on `oid`; a seen `oid` may be audited only.
 - Reject placeholder tenant, client, and domain values at startup. No live tenant is contacted by configuration checks.
+
+## Status documents reconciled — 2026-11-22
+
+- Align the current status entries with baseline `717bf54c2440fec91734d5b0cf706257c4f679e5` and CI run `44960639202`. Older checkpoints keep their original wording.
+- Record one next step: determine the controlled pilot identity provider and environment. Leave private-upload retention undecided.
+- Keep roadmap 36/44 and the seven plan denominators. Mark the Plus impact-withdrawal design review completed with merged PR #54. No application, dependency, CI, or deployment change.
 
 ## Private upload session preparation — 2026-11-14
 - Add default-off, non-HTTP private upload reservation/phase/recovery coordination with synthetic byte tests; no Artifact or real file transfer.

@@ -131,12 +131,19 @@ test('real DOM preserves recorded versus corrected evidence through navigation a
   await page.locator('.creategrid a[href="/releases/application/new"]').click();
   await expect(page.getByRole('heading', { name: 'Create application release draft', exact: true })).toBeVisible();
   await expect(page.getByText('Currently cannot save online. The public sample is read-only; real identity is not configured.', { exact: true })).toBeVisible();
-  await expect(page.getByLabel('Project UUID', { exact: true })).toBeEditable();
-  await expect(page.getByLabel('Standard release UUID', { exact: true })).toBeEditable();
+  await expect(page.getByLabel('Project', { exact: true })).toBeEditable();
+  await expect(page.getByLabel('Standard release', { exact: true })).toBeEditable();
+  await expect(page.getByLabel('Project', { exact: true })).toContainText('No selection');
+  await expect(page.getByLabel('Standard release', { exact: true })).toContainText('No selection');
+  await expect(page.getByLabel('Project', { exact: true })).toContainText('Project X · PRJ-X');
+  await expect(page.getByLabel('Standard release', { exact: true })).toContainText('5.1.12');
+  await expect(page.getByLabel('Standard release', { exact: true })).toContainText('BMS Standard');
   await page.getByLabel('Version (maximum 100 characters)', { exact: true }).fill('SYNTHETIC-ASR-DRAFT');
   await expect(page.getByRole('button', { name: 'Submit empty DRAFT', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: '中文', exact: true }).click();
   await expect(page.getByRole('heading', { name: '新建应用发布草稿', exact: true })).toBeVisible();
+  await expect(page.getByLabel('项目', { exact: true })).toContainText('不选择');
+  await expect(page.getByLabel('标准发布', { exact: true })).toContainText('不选择');
   await page.reload();
   await expect(page.getByRole('heading', { name: '新建应用发布草稿', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'English', exact: true }).click();
@@ -178,7 +185,7 @@ test('real DOM preserves recorded versus corrected evidence through navigation a
   await expect(page).toHaveURL(app.appOrigin + '/create');
 
   await page.evaluate(() => { (window as Window & { creationDocumentMarker?: boolean }).creationDocumentMarker = true; });
-  for (const [operation, field] of [['test-release', 'testReleaseNo'], ['delivery', 'packageNo'], ['authorization', 'authorizationNo']]) {
+  for (const [operation, field] of [['snapshot', 'target'], ['test-release', 'testReleaseNo'], ['delivery', 'packageNo'], ['authorization', 'authorizationNo']]) {
     const href = '/commands?operation=' + operation;
     await page.locator('.creategrid a[href="' + href + '"]').click();
     await expect(page).toHaveURL(app.appOrigin + href);
@@ -187,6 +194,11 @@ test('real DOM preserves recorded versus corrected evidence through navigation a
     await page.locator('input[name="' + field + '"]').fill('SYNTHETIC-PREPARATION-ONLY');
     await expect(page.locator('input[name="' + field + '"]')).toHaveValue('SYNTHETIC-PREPARATION-ONLY');
     await expect(page.getByRole('button', { name: 'Send confirmed business request', exact: true })).toHaveCount(0);
+    if (operation === 'snapshot') {
+      await expect(page.getByText('Freezing a snapshot records the current public artifacts of this release. It does not require a software change request or a DVP plan, and it does not create either record.', { exact: true })).toBeVisible();
+      await expect(page.getByLabel('SCR number', { exact: true })).toHaveCount(0);
+      await expect(page.getByLabel('DVP item UUID', { exact: true })).toHaveCount(0);
+    }
     await page.goBack();
     await expect(page).toHaveURL(app.appOrigin + '/create');
     await expect(page.locator('article.createcard-unavailable')).toHaveCount(3);
@@ -203,6 +215,8 @@ test('real DOM preserves recorded versus corrected evidence through navigation a
   }
   await page.getByRole('button', { name: '中文', exact: true }).click();
   await expect(page.locator('article.createcard-unavailable').filter({ hasText: '软件变更申请' })).toContainText('新建表单尚未实现');
+  await expect(page.locator('.creategrid a[href="/commands?operation=snapshot"]').filter({ hasText: '冻结快照' })).toContainText('直接冻结发布快照');
+  await expect(page.locator('.creategrid a[href="/commands?operation=snapshot"]').filter({ hasText: '冻结快照' })).toContainText('打开填写表单');
   await expect(page.locator('.creategrid a[href="/releases/application/new"]').filter({ hasText: '应用发布' })).toContainText('打开填写表单');
   await expect(page.getByText('从创建 → 应用发布开始。组件声明成功后，仅在已启用上传且获准的已登录环境中另行确认私有文件上传。资源引用不会上传或存储文件。', { exact: true })).toBeVisible();
   await page.locator('.creategrid a[href="/commands?operation=test-release"]').click();

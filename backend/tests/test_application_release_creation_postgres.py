@@ -136,6 +136,32 @@ def test_standard_revocation_and_creation_share_release_lock(creation_pg, monkey
             assert service(db).receipt(values['request_id'], request(db, ids))['applied_status'] == 'DRAFT'
 
 
+@pytest.mark.parametrize('project,standard', [(False, False), (True, False), (False, True), (True, True)])
+def test_optional_associations_commit_under_customer_scope_trigger(creation_pg, project, standard):
+    from app.models.security import ProjectMembership, SoftwareMembership
+    engine, ids = creation_pg
+    with Session(engine) as db:
+        if not project:
+            db.get(ProjectMembership, ids['pm']).status = 'SUSPENDED'
+        if not standard:
+            db.get(SoftwareMembership, ids['sm']).status = 'SUSPENDED'
+        db.commit()
+        chosen_project = ids['project'] if project else None
+        chosen_standard = ids['standard'] if standard else None
+        info = service(db).context(chosen_project, chosen_standard, request(db, ids))
+        values = dict(request_id=uuid.uuid4(), project_id=chosen_project, standard_base_release_id=chosen_standard,
+            version=f'pg-{project}-{standard}', release_notes=None, reason='Optional association',
+            expected_context_digest=info['context_digest'])
+        result, created = submit(db, ids, values)
+        detail = db.get(ApplicationReleaseDetail, values['request_id'])
+        row = db.get(Release, values['request_id'])
+        assert created and result['applied_status'] == 'DRAFT'
+        assert (detail.project_id == ids['project']) is project
+        assert (detail.standard_base_release_id == ids['standard']) is standard
+        assert (row.software_id is None) is not standard
+        assert service(db).receipt(values['request_id'], request(db, ids))['release_id'] == str(values['request_id'])
+
+
 def test_standard_options_pg_pagination_rechecks_grants_and_parents(creation_pg):
     from app.models.security import SoftwareMembership
     from app.models.core import Customer

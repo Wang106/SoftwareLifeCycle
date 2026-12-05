@@ -1179,8 +1179,11 @@ export async function readApplicationReleaseCreationContext(config:SessionConfig
   const identity=await resolveSession(config,cookie,fetcher);
   if (!identity) return {status:401,value:{error:'session_required'}};
   const envelope=await openCookie(config,SESSION_COOKIE,cookie) as Envelope;
-  const path='/api/v1/application-release-creation/context?project_id='+encodeURIComponent(target.project_id)+
-    '&standard_base_release_id='+encodeURIComponent(target.standard_base_release_id);
+  const params=new URLSearchParams();
+  if(target.project_id)params.set('project_id',target.project_id);
+  if(target.standard_base_release_id)params.set('standard_base_release_id',target.standard_base_release_id);
+  const query=params.toString();
+  const path='/api/v1/application-release-creation/context'+(query?'?'+query:'');
   const result=await privateRequest(config,path,envelope.token,asrJsonFetcher(fetcher),{},envelope.sid,32768);
   if (result?.status === 200) {
     const context=parseContext(result.value,target);

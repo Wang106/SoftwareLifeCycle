@@ -51,3 +51,12 @@ def test_release_catalog_returns_latest_snapshot_and_organization():
 
 def test_release_catalog_empty_database():
     assert list_application_releases(db=CatalogSession([])) == []
+
+
+def test_release_catalog_reads_unbound_detail_as_empty_associations():
+    release = Release(id=uuid.uuid4(), software_id=None, release_type='APPLICATION', version='draft-only', status='DRAFT')
+    detail = ApplicationReleaseDetail(release_id=release.id, customer_id=None, project_id=None, standard_base_release_id=None)
+    assert list_application_releases(db=CatalogSession([release], [detail])) == [{
+        'id': str(release.id), 'version': 'draft-only', 'status': 'DRAFT',
+        'customer': None, 'project': None, 'base_id': None, 'base_version': None, 'snapshot_no': None,
+    }]

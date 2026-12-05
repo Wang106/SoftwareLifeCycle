@@ -65,7 +65,7 @@ WRITE_CONTRACTS: dict[tuple[str, str], WriteContract] = {
     ),
     ("POST", "/api/v1/releases/{release_id}/create-snapshot"): WriteContract(
         operation="Freeze release snapshot",
-        scope="release",
+        scope="release artifacts only; a software change request or DVP plan is not required",
         actor_source="NONE",
         audit="ATOMIC_APPEND",
         idempotency="REQUEST_ID",

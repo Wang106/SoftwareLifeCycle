@@ -31,6 +31,9 @@ import offline_image_rehearsal as fetcher
 ROOT = Path(__file__).resolve().parents[1]
 FORMAT = 'slc-offline-migration-image-rehearsal-v1'
 SUCCESS = 'MIGRATION_IMAGE_SMOKE_PASSED_NOT_DATABASE_ACCEPTANCE'
+# Fixed structural expectation for the applied chain. The in-container PROBE below
+# repeats the same count and head because it runs without this module on its path.
+MIGRATION_COUNT = 31
 MIN_FREE = 20 * 1024**3
 MAX_TAR = migration.MAX_CONTEXT_BYTES + 8 * 1024**2
 BUILD_SOURCES = frozenset({
@@ -193,7 +196,7 @@ def source_child(commit, env, timeout):
     require(exact(expected['versions'], versions), 'SOURCE_RECEIPT_REJECTED')
     files = expected['files']; total = 0
     require({'alembic.ini', 'alembic/env.py', 'app/core/config.py'} <= set(files)
-            and len([name for name in files if name.startswith('alembic/versions/')]) == 30,
+            and len([name for name in files if name.startswith('alembic/versions/')]) == MIGRATION_COUNT,
             'SOURCE_RECEIPT_REJECTED')
     for name, item in files.items():
         require(type(name) is str and (name.startswith(('app/', 'alembic/')) or name == 'alembic.ini')
@@ -260,7 +263,7 @@ def acquire_child(inventory, destination, env, timeout):
 
 def input_receipt(commit, digest, *, prepared):
     return {'status': 'MIGRATION_INPUTS_PREPARED_NOT_EXECUTED' if prepared else 'MIGRATION_INPUTS_VERIFIED_NOT_EXECUTED',
-            'source_commit': commit, 'manifest_sha256': digest, 'migration_count': 30,
+            'source_commit': commit, 'manifest_sha256': digest, 'migration_count': MIGRATION_COUNT,
             'database_connected': False, 'image_built': False}
 
 
@@ -425,9 +428,9 @@ def main():
             assert declarations['down_revision'] == previous
             assert declarations['branch_labels'] is None and declarations['depends_on'] is None
             previous = declarations['revision']; count += 1
-    assert count == 30 and previous == '0030_private_upload_sessions'
+    assert count == 31 and previous == '0031_optional_asr_associations'
     print(json.dumps({'status': 'MIGRATION_DEPENDENCIES_AND_SOURCE_VERIFIED', 'wheel_count': 30,
-                      'migration_count': 30, 'source_file_count': len(files), 'database_connected': False,
+                      'migration_count': 31, 'source_file_count': len(files), 'database_connected': False,
                       'migrations_executed': False}, sort_keys=True))
 try:
     main()
@@ -530,7 +533,7 @@ class Container:
             require(code == 1 and raw == b'', 'DEFAULT_DID_NOT_REFUSE')
         else:
             expected = {'status': 'MIGRATION_DEPENDENCIES_AND_SOURCE_VERIFIED', 'wheel_count': 30,
-                        'migration_count': 30, 'source_file_count': len(self.expected['files']),
+                        'migration_count': MIGRATION_COUNT, 'source_file_count': len(self.expected['files']),
                         'database_connected': False, 'migrations_executed': False}
             require(code == 0 and exact(document(raw), expected), 'DEPENDENCY_PROBE_REJECTED')
 

@@ -7,15 +7,16 @@ from alembic.script import ScriptDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 HEAD = '0030_private_upload_sessions'
+CURRENT_HEAD = '0031_optional_asr_associations'
 
 
 def test_upload_session_is_the_single_additive_migration_head():
     config = Config(str(ROOT / 'backend/alembic.ini'))
     config.set_main_option('script_location', str(ROOT / 'backend/alembic'))
     scripts = ScriptDirectory.from_config(config)
-    assert scripts.get_heads() == [HEAD]
-    assert scripts.get_revision(HEAD).down_revision == '0029_changeover_batch_history'
-    assert len(list(scripts.walk_revisions())) == 30
+    assert scripts.get_heads() == [CURRENT_HEAD]
+    assert scripts.get_revision(CURRENT_HEAD).down_revision == HEAD
+    assert len(list(scripts.walk_revisions())) == 31
 
 
 def test_upload_metadata_is_private_and_registered():
@@ -38,7 +39,7 @@ def test_upload_metadata_is_private_and_registered():
 def test_current_schema_pin_preserves_historical_manifest():
     import json
     from app.core.config import Settings
-    assert Settings().required_db_revision == HEAD
+    assert Settings().required_db_revision == CURRENT_HEAD
     old = json.loads((ROOT / 'deploy/offline/migration-schema-0029.json').read_text())
     new = json.loads((ROOT / 'deploy/offline/migration-schema-0030.json').read_text())
     assert old['facts']['version']['head'] == '0029_changeover_batch_history'
@@ -150,10 +151,11 @@ def test_offline_consumers_require_current_head_and_reject_legacy_evidence():
     import offline_migration_database_rehearsal as database
     import offline_migration_schema_evidence as schema
     from app.ops.retained_synthetic_restore import SUPPORTED_REVISION
-    assert context.REVISION == preflight.REVISION == database.HEAD == SUPPORTED_REVISION == HEAD
-    assert HEAD in database.MIGRATE
-    assert HEAD in (ROOT / 'deploy/offline/database-readiness.sql').read_text()
-    assert json.loads((ROOT / 'deploy/offline-readonly/manifest.example.json').read_text())['required_db_revision'] == HEAD
+    assert context.REVISION == database.HEAD == SUPPORTED_REVISION == CURRENT_HEAD
+    assert preflight.REVISION == HEAD
+    assert CURRENT_HEAD in database.MIGRATE
+    assert CURRENT_HEAD in (ROOT / 'deploy/offline/database-readiness.sql').read_text()
+    assert json.loads((ROOT / 'deploy/offline-readonly/manifest.example.json').read_text())['required_db_revision'] == CURRENT_HEAD
     legacy_bytes = (ROOT / 'deploy/offline/migration-schema-0029.json').read_bytes()
     assert hashlib.sha256(legacy_bytes).hexdigest() == '0eabda2f0f69fc3cb49d2fde23d9134f62a4acd4071a74a159083e53de67ec54'
     legacy = json.loads(legacy_bytes)

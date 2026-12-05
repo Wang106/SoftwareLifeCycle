@@ -59,6 +59,24 @@ def test_profile_without_snapshot_has_no_fabricated_coverage():
     assert profile["coverage"] is None
 
 
+def test_profile_reads_bound_project_x_and_unbound_draft_without_placeholders():
+    software = SoftwareProduct(id=uuid.uuid4(), supplier_id=uuid.uuid4(), code='SW-BMS-001', name='BMS Standard')
+    customer = Customer(id=uuid.uuid4(), code='CUS-001', name='Customer A')
+    project = Project(id=uuid.UUID('f0b3c963-ad97-4a03-b30e-0ba353c51a64'), customer_id=customer.id, project_code='PRJ-X', name='Project X')
+    base = Release(id=uuid.UUID('e3f96a99-609f-4749-8e7c-2d6031b00924'), software_id=software.id, release_type='STANDARD', version='5.1.12', status='RELEASED')
+    release = Release(id=uuid.uuid4(), software_id=software.id, release_type='APPLICATION', version='2.3.4', status='READY')
+    detail = ApplicationReleaseDetail(release_id=release.id, customer_id=customer.id, project_id=project.id, standard_base_release_id=base.id)
+    rows = {(Release, release.id): release, (Release, base.id): base, (ApplicationReleaseDetail, release.id): detail,
+            (SoftwareProduct, software.id): software, (Customer, customer.id): customer, (Project, project.id): project}
+    profile = application_release_profile(release.id, db=ProfileSession(rows))
+    assert profile['project'] == {'id': 'f0b3c963-ad97-4a03-b30e-0ba353c51a64', 'code': 'PRJ-X', 'name': 'Project X'}
+    assert profile['base_release'] == {'id': 'e3f96a99-609f-4749-8e7c-2d6031b00924', 'version': '5.1.12', 'status': 'RELEASED'}
+    unbound = Release(id=uuid.uuid4(), software_id=None, release_type='APPLICATION', version='draft-only', status='DRAFT')
+    empty = ApplicationReleaseDetail(release_id=unbound.id, customer_id=None, project_id=None, standard_base_release_id=None)
+    unbound_profile = application_release_profile(unbound.id, db=ProfileSession({(Release, unbound.id): unbound, (ApplicationReleaseDetail, unbound.id): empty}))
+    assert unbound_profile['software'] is unbound_profile['customer'] is unbound_profile['project'] is unbound_profile['base_release'] is None
+
+
 def test_profile_uses_latest_snapshot_for_coverage(monkeypatch):
     release = Release(id=uuid.uuid4(), software_id=uuid.uuid4(), release_type="APPLICATION", version="2.3.4")
     snapshot = ReleaseSnapshot(id=uuid.uuid4(), release_id=release.id, snapshot_no="SNAP-008", snapshot_number=2, status="FROZEN", content_hash="a" * 64)
