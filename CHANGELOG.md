@@ -14,6 +14,12 @@
 - CI correction: the option expressions are wrapped in `<Localized>` for the i18n coverage gate, and the offline migration rehearsal plus the read-only PostgreSQL API rehearsal now expect 31 migrations and `0031_optional_asr_associations` instead of the previous 30 and `0030_private_upload_sessions`.
 - CI run 47523565988 on `14ed33b061ac` passed backend, frontend, the isolated Chromium journey and CI acceptance. No deployment is claimed.
 
+## Intranet Entra email pilot — 2026-11-23
+
+- Add an opt-in intranet pilot profile for Microsoft Entra ID. Default compose behavior is unchanged.
+- Pre-register company mailboxes and match them case-insensitively within the configured domains and Entra tenant. Access does not depend on `oid`; a seen `oid` may be audited only.
+- Reject placeholder tenant, client, and domain values at startup. No live tenant is contacted by configuration checks.
+
 ## Status documents reconciled — 2026-11-22
 
 - Align the current status entries with baseline `717bf54c2440fec91734d5b0cf706257c4f679e5` and CI run `44960639202`. Older checkpoints keep their original wording.
