@@ -96,22 +96,22 @@ export default function ApplicationReleaseCreation({enabled=false}:{enabled?:boo
  <p><label htmlFor="asr-project_id"><Localized>{'Project'}</Localized></label><br/>
  <select id="asr-project_id" value={fields.project_id} onChange={event=>change('project_id',event.target.value)}>
   <option value=""><Localized>{'No selection'}</Localized></option>
-  {fields.project_id&&!projects.some(row=>row.id===fields.project_id)&&<option value={fields.project_id}>{fields.project_id}</option>}
-  {projects.map(row=><option key={row.id} value={row.id}>{row.name}{' · '}{row.code}{' · '}{row.id.slice(0,8)}</option>)}
+  <Localized>{fields.project_id&&!projects.some(row=>row.id===fields.project_id)&&<option value={fields.project_id}>{fields.project_id}</option>}</Localized>
+  <Localized>{projects.map(row=><option key={row.id} value={row.id}>{row.name}{' · '}{row.code}{' · '}{row.id.slice(0,8)}</option>)}</Localized>
  </select></p>
  <p><label htmlFor="asr-standard_base_release_id"><Localized>{'Standard release'}</Localized></label><br/>
  <select id="asr-standard_base_release_id" value={fields.standard_base_release_id} onChange={event=>change('standard_base_release_id',event.target.value)}>
   <option value=""><Localized>{'No selection'}</Localized></option>
-  {fields.standard_base_release_id&&!standards.some(row=>row.id===fields.standard_base_release_id)&&<option value={fields.standard_base_release_id}>{fields.standard_base_release_id}</option>}
-  {standards.map(row=><option key={row.id} value={row.id}>{row.version}{' · '}{row.product==='Not recorded'?<Localized>{'Not recorded'}</Localized>:row.product}{' · '}<Localized>{row.status}</Localized>{' · '}{row.id.slice(0,8)}</option>)}
+  <Localized>{fields.standard_base_release_id&&!standards.some(row=>row.id===fields.standard_base_release_id)&&<option value={fields.standard_base_release_id}>{fields.standard_base_release_id}</option>}</Localized>
+  <Localized>{standards.map(row=><option key={row.id} value={row.id}>{row.version}{' · '}{row.product==='Not recorded'?<Localized>{'Not recorded'}</Localized>:row.product}{' · '}<Localized>{row.status}</Localized>{' · '}{row.id.slice(0,8)}</option>)}</Localized>
  </select></p>
  <p><Localized>{'Each choice shows the record name and a short identifier. No selection is valid.'}</Localized></p>
- {projectNext!==null&&<button type="button" disabled={busy||locked} onClick={()=>void loadMore('project')}><Localized>{'Load more projects'}</Localized></button>}
- {standardNext!==null&&<button type="button" disabled={busy||locked} onClick={()=>void loadMore('standard')}><Localized>{'Load more standard releases'}</Localized></button>}
- {catalogNote===catalogUnavailable&&<button type="button" disabled={busy||locked} onClick={()=>setCatalogAttempt(value=>value+1)}><Localized>{'Retry loading projects and standard releases'}</Localized></button>}
+ <Localized>{projectNext!==null&&<button type="button" disabled={busy||locked} onClick={()=>void loadMore('project')}><Localized>{'Load more projects'}</Localized></button>}</Localized>
+ <Localized>{standardNext!==null&&<button type="button" disabled={busy||locked} onClick={()=>void loadMore('standard')}><Localized>{'Load more standard releases'}</Localized></button>}</Localized>
+ <Localized>{catalogNote===catalogUnavailable&&<button type="button" disabled={busy||locked} onClick={()=>setCatalogAttempt(value=>value+1)}><Localized>{'Retry loading projects and standard releases'}</Localized></button>}</Localized>
  <Localized>{([['version','Version (maximum 100 characters)',100],['release_notes','Release notes (optional, maximum 4000 characters)',4000],['reason','Reason (maximum 4000 characters)',4000]] as const).map(([name,label,max])=><p key={name}><label htmlFor={'asr-'+name}><Localized>{label}</Localized></label><br/>{name==='reason'||name==='release_notes'?<textarea id={'asr-'+name} value={fields[name]} maxLength={max} required={name==='reason'} onChange={event=>change(name,event.target.value)}/>:<input id={'asr-'+name} value={fields[name]} maxLength={max} required onChange={event=>change(name,event.target.value)}/>}</p>)}</Localized>
  <button type="submit" disabled={busy}><Localized>{'Prepare immutable preview'}</Localized></button></fieldset></form>
- {catalogNote&&<p role="status"><Localized>{catalogNote}</Localized></p>}
+ <Localized>{catalogNote&&<p role="status">{catalogNote}</p>}</Localized>
  <p role="status" aria-live="polite"><Localized>{message}</Localized></p>
  <Localized>{review&&<section aria-label="Creation review"><h2><Localized>{'Immutable creation preview'}</Localized></h2><dl>{Object.entries(review.context.context).map(([key,value])=><div key={key}><dt><Localized>{key}</Localized></dt><dd>{value??<Localized>{'No selection'}</Localized>}</dd></div>)}</dl>
  {review.context.context.standard_base_status&&<p><Localized>{'SSR record status'}</Localized>: <strong>{review.context.context.standard_base_status}</strong></p>}

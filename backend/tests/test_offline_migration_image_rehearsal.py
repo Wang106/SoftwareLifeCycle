@@ -265,7 +265,7 @@ class MigrationImageTests(unittest.TestCase):
                 if failure == 'start_interrupt': raise KeyboardInterrupt()
                 if kind == 'default': return 1, b''
                 raw = {'status': 'MIGRATION_DEPENDENCIES_AND_SOURCE_VERIFIED', 'wheel_count': 30,
-                       'migration_count': 30, 'source_file_count': 1, 'database_connected': False,
+                       'migration_count': rehearsal.MIGRATION_COUNT, 'source_file_count': 1, 'database_connected': False,
                        'migrations_executed': False}
                 if failure == 'probe_alias': raw['database_connected'] = 0
                 return 0, json.dumps(raw).encode()
@@ -574,6 +574,12 @@ class MigrationImageTests(unittest.TestCase):
         self.assertEqual(inventory, value['inventory']); self.assertEqual(expected, value['expected'])
         self.assertEqual(child.call_count, 1)
         self.assertEqual(child.call_args.kwargs['timeout'], 77)
+
+    def test_migration_count_and_head_constants_track_the_repository_chain(self):
+        versions = sorted(path.stem for path in (ROOT / 'backend/alembic/versions').glob('*.py'))
+        self.assertEqual(rehearsal.MIGRATION_COUNT, len(versions))
+        self.assertEqual(rehearsal.migration.REVISION, versions[-1])
+        self.assertIn('count == %d and previous == %r' % (rehearsal.MIGRATION_COUNT, versions[-1]), rehearsal.PROBE)
 
     def test_source_child_rejects_incomplete_wrong_nested_types_and_tampering(self):
         original = self.source_receipt_fixture()
