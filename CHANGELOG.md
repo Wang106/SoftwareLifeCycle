@@ -1,5 +1,10 @@
 # Changelog
 
+## Local verification harness — 2026-12-05
+
+- Add `scripts/local-harness/`, a loopback-only HTTPS stack (stub OIDC provider, API, web) that lets the application-release creation flow be walked end to end without touching a real environment. Runtime keys, certificates and screenshots stay out of Git.
+- Document the two gates that make the public instance read-only, the base64url session key requirement, and the namespace-package shim for `backend/app`.
+
 ## Optional application-release associations — 2026-12-05
 
 - The application-release draft form selects a project and a standard release from dropdowns. Each list includes 不选择 / No selection.
