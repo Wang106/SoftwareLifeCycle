@@ -12,6 +12,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 from starlette.requests import Request
+from starlette.responses import Response
 
 import app.models  # noqa: F401  (register every table on Base.metadata)
 from app.api import change_lifecycle, releases as releases_api, testing_releases, distribution as distribution_api
@@ -294,3 +295,76 @@ def test_receipt_replay_keeps_a_single_event(chain_db):
     receipt(db, ids, request_id=request_id)
     receipt(db, ids, request_id=request_id)
     assert events(db) == before + 1
+
+# --- change draft (the start of the chain) --------------------------------
+
+def draft(db, ids, name="requester", request_id=None, request_no="CH-SCR-2"):
+    body = change_lifecycle.ChangeRequestInput(
+        request_id=request_id or uuid.uuid4(), request_no=request_no, title="Second change",
+        source="CUSTOMER", scope="PROJECT", change_type="FIX",
+        software_id=db.get(SoftwareChangeRequest, ids["change"]).software_id,
+        project_id=ids["project"], actor_name=LONG, reason="Customer reported a defect")
+    return change_lifecycle.create_change(body, Response(status_code=201),
+                                          actor_request(db, ids, name), db)
+
+
+def test_change_draft_records_the_initiator_and_starts_in_draft(chain_db):
+    db, ids = chain_db
+    before = events(db)
+    result = draft(db, ids)
+    assert result == {"change_no": "CH-SCR-2", "status": "DRAFT", "created": True}
+    assert events(db) == before + 1
+    row = db.scalars(select(SoftwareChangeRequest)
+                     .where(SoftwareChangeRequest.request_no == "CH-SCR-2")).first()
+    assert row.status == "DRAFT" and row.project_id == ids["project"]
+    event = db.scalar(select(AuditEvent).where(AuditEvent.action == "CREATE_DRAFT"))
+    assert event.event_type == "CHANGE_REQUEST" and event.actor_principal_id == ids["people"]["requester"]
+
+
+def test_change_draft_requires_the_requesting_role(chain_db):
+    db, ids = chain_db
+    with pytest.raises(HTTPException) as error:
+        draft(db, ids, "closer")
+    assert error.value.status_code == 403
+
+
+def test_a_replay_of_the_same_draft_is_not_a_second_row(chain_db):
+    db, ids = chain_db
+    request_id = uuid.uuid4()
+    before = events(db)
+    first = draft(db, ids, request_id=request_id)
+    again = draft(db, ids, request_id=request_id)
+    assert first["created"] is True and again["created"] is False
+    assert events(db) == before + 1
+
+
+def test_the_requester_cannot_close_their_own_change(chain_db):
+    """The real separation path: now that a draft records its initiator, closing is
+    refused instead of falling back to the legacy no_initiator_recorded basis."""
+    db, ids = chain_db
+    draft(db, ids, "requester")
+    db.execute(__import__("sqlalchemy").update(ProjectMembership)
+               .where(ProjectMembership.principal_id == ids["people"]["requester"],
+                      ProjectMembership.project_id == ids["project"])
+               .values(role="CHANGE_CLOSER"))
+    db.commit()
+    before = events(db)
+    body = change_lifecycle.CloseChangeRequest(request_id=uuid.uuid4(), actor_name=LONG,
+                                               reason="Closing my own request")
+    with pytest.raises(HTTPException) as error:
+        change_lifecycle.close_change("CH-SCR-2", body, actor_request(db, ids, "requester"), db)
+    assert error.value.status_code == 403 and "separation_of_duties" in str(error.value.detail)
+    assert events(db) == before
+
+
+def test_a_platform_scoped_customer_request_is_refused(chain_db):
+    db, ids = chain_db
+    body = change_lifecycle.ChangeRequestInput(
+        request_id=uuid.uuid4(), request_no="CH-SCR-3", title="Platform fix",
+        source="CUSTOMER", scope="PLATFORM", change_type="FIX",
+        software_id=db.get(SoftwareChangeRequest, ids["change"]).software_id,
+        project_id=ids["project"], actor_name=LONG, reason="Customer reported a defect")
+    with pytest.raises(HTTPException) as error:
+        change_lifecycle.create_change(body, Response(status_code=201),
+                                       actor_request(db, ids, "requester"), db)
+    assert error.value.status_code == 409

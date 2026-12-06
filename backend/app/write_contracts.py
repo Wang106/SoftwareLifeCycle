@@ -63,6 +63,13 @@ WRITE_CONTRACTS: dict[tuple[str, str], WriteContract] = {
         concurrency="ROW_LOCK", planned_roles=frozenset({"PRODUCTION_AUTHORITY"}),
         known_gap="Browser submission remains disabled; backend command is permanent.",
     ),
+    ("POST", "/api/v1/changes"): WriteContract(
+        operation="Draft a software change request",
+        scope="change request and its project",
+        actor_source="NONE", audit="ATOMIC_APPEND", idempotency="REQUEST_ID",
+        concurrency="ROW_LOCK", planned_roles=frozenset({"CHANGE_REQUESTER"}),
+        known_gap="No browser form submits this draft yet.",
+    ),
     ("POST", "/api/v1/changes/{change_no}/close"): WriteContract(
         operation="Close a software change request",
         scope="change request and its project",

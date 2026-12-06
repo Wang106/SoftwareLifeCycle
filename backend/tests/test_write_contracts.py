@@ -132,7 +132,7 @@ def test_production_approval_has_separate_required_dual_person_contract():
 
 def test_asr_creation_is_one_strict_independent_contract():
     # Fourteen UI command families already span twenty-one legacy HTTP routes.
-    assert len(WRITE_CONTRACTS) == 26
+    assert len(WRITE_CONTRACTS) == 27
     assert len(SESSION_CONTROL_CONTRACTS) == 2
     assert len(ADMIN_CONTROL_CONTRACTS) == 7
     assert set(ASR_CREATION_CONTRACTS) == {('POST', '/api/v1/releases/application')}
@@ -151,7 +151,7 @@ def test_private_upload_contracts_are_exact_and_do_not_add_grants_or_ordinary_co
         ('POST', '/api/v1/private-uploads/reservations'),
         ('PUT', '/api/v1/private-uploads/{request_id}/content'),
     }
-    assert len(WRITE_CONTRACTS) == 26
+    assert len(WRITE_CONTRACTS) == 27
     for contract in PRIVATE_UPLOAD_CONTRACTS.values():
         assert contract.authentication == 'OIDC_REQUIRED_UNEXPIRED_TOKEN'
         assert contract.authorization == 'ACTIVE_USER_PROJECT_CONTRIBUTOR_SOFTWARE_VISIBILITY_EXACT_PRIVATE_COMPONENT'

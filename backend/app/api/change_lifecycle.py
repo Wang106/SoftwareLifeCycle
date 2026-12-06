@@ -1,11 +1,12 @@
-"""Close a software change request.
+"""Start and close a software change request.
 
-Only the closing step lives here: change requests are still created by seed data,
-so there is no start endpoint to pair with it yet.
+The pair is deliberate: whoever drafts the request (``CHANGE_REQUESTER``) cannot
+be the one who closes it (``CHANGE_CLOSER``), and the closing step reads the draft
+event back to enforce that.
 """
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,6 +15,11 @@ from app.actor import resolve_actor
 from app.authorization import AuthorizationError, authorize_project
 from app.core.db import get_db
 from app.models.change import SoftwareChangeRequest
+from app.services.change_request import (
+    ChangeRequestError,
+    ChangeRequestInput,
+    create_change_draft,
+)
 from app.services.request_chain import TransitionError, apply_transition
 
 router = APIRouter(prefix="/api/v1/changes", tags=["change lifecycle"])
@@ -72,3 +78,24 @@ def close_change(
         db.rollback()
         raise HTTPException(getattr(exc, "status_code", 403), str(exc)) from exc
     return {"change_no": closed.request_no, "status": closed.status, "applied": applied}
+
+@router.post("", status_code=201)
+def create_change(
+    data: ChangeRequestInput,
+    response: Response,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """Draft a change request. The draft is the chain's starting point, so it is
+    recorded with a CREATE_DRAFT event that the closing step reads back."""
+    try:
+        authorize_project(request, db, data.project_id, "CHANGE_REQUESTER")
+        actor = resolve_actor(request, data.actor_name)
+        row, created = create_change_draft(db, data, actor)
+        db.commit()
+        db.refresh(row)
+        response.status_code = 201 if created else 200
+        return {"change_no": row.request_no, "status": row.status, "created": created}
+    except (ChangeRequestError, AuthorizationError) as exc:
+        db.rollback()
+        raise HTTPException(getattr(exc, "status_code", 403), str(exc)) from exc
