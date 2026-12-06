@@ -1,7 +1,7 @@
 {
   "format": "slc-offline-readonly-v1",
   "source_commit": "REPLACE_WITH_VERIFIED_40_HEX_COMMIT",
-  "required_db_revision": "0031_optional_asr_associations",
+  "required_db_revision": "0033_authorization_receipt",
   "images": {
     "api": {
       "archive": "api.tar",

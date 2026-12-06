@@ -11,7 +11,7 @@ from sqlalchemy import String
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / 'backend'
-HEAD = '0031_optional_asr_associations'
+HEAD = '0033_authorization_receipt'
 LEGACY_HEAD = '0029_changeover_batch_history'
 MAX_SQL = 1024 * 1024
 GENERATE = '''import resource, sys

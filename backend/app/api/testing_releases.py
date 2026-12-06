@@ -10,8 +10,10 @@ from app.models.snapshot import ReleaseSnapshot, SnapshotArtifact
 from app.models.testing import DvpExecution, DvpItem, TestRelease
 from app.api.dvp_catalog import serialize_executions
 from app.services.testing_release import TestReleaseError, TestReleaseInput, create_test_draft
-from app.authorization import authorize_release
+from app.authorization import AuthorizationError, authorize_release
 from app.actor import resolve_actor
+from app.services.request_chain import TransitionError, apply_transition
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 router = APIRouter(prefix='/api/v1/testing/releases', tags=['test releases'])
 
@@ -126,3 +128,68 @@ def create_test_release(
     except Exception:
         db.rollback()
         raise
+
+class TestTransitionRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    request_id: uuid.UUID
+    actor_name: str = Field(min_length=1, max_length=120)
+    reason: str = Field(min_length=1, max_length=4000)
+
+    @field_validator('actor_name', 'reason')
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError('must not be blank')
+        return value.strip()
+
+
+def _move(body, row, actor, db, *, action, event_prefix, allowed_from, target_status, summary_suffix):
+    try:
+        moved, applied = apply_transition(
+            db, row=row, entity_type='TEST_RELEASE', entity_ref=row.test_release_no,
+            request_id=body.request_id, event_prefix=event_prefix, event_type='TEST_RELEASE',
+            action=action, allowed_from=allowed_from, target_status=target_status, actor=actor,
+            reason=body.reason,
+            request_content={'test_release_no': row.test_release_no, 'reason': body.reason},
+            summary=f'{row.test_release_no}: {summary_suffix}',
+        )
+    except TransitionError as exc:
+        db.rollback()
+        raise HTTPException(exc.status_code, str(exc)) from exc
+    return {'test_release_no': moved.test_release_no, 'status': moved.status, 'applied': applied}
+
+
+@router.post('/{test_release_no}/receive')
+def receive_test_release(test_release_no: str, body: TestTransitionRequest, request: Request,
+                         db: Session = Depends(get_db)):
+    row = db.scalars(select(TestRelease).where(TestRelease.test_release_no == test_release_no)
+                     .with_for_update()).first()
+    if row is None:
+        raise HTTPException(404, 'test release not found')
+    try:
+        authorize_release(request, db, row.release_id, project_roles=frozenset({'TEST_OWNER'}))
+    except AuthorizationError as exc:
+        db.rollback()
+        raise HTTPException(403, str(exc)) from exc
+    actor = resolve_actor(request, body.actor_name)
+    return _move(body, row, actor, db, action='RECEIVE', event_prefix='EVT-TR-RECEIVE-',
+                 allowed_from=frozenset({'DRAFT', 'SUBMITTED'}), target_status='RECEIVED',
+                 summary_suffix='received')
+
+
+@router.post('/{test_release_no}/close')
+def close_test_release(test_release_no: str, body: TestTransitionRequest, request: Request,
+                       db: Session = Depends(get_db)):
+    row = db.scalars(select(TestRelease).where(TestRelease.test_release_no == test_release_no)
+                     .with_for_update()).first()
+    if row is None:
+        raise HTTPException(404, 'test release not found')
+    try:
+        authorize_release(request, db, row.release_id, project_roles=frozenset({'TEST_OWNER'}))
+    except AuthorizationError as exc:
+        db.rollback()
+        raise HTTPException(403, str(exc)) from exc
+    actor = resolve_actor(request, body.actor_name)
+    return _move(body, row, actor, db, action='CLOSE', event_prefix='EVT-TR-CLOSE-',
+                 allowed_from=frozenset({'RECEIVED'}), target_status='CLOSED',
+                 summary_suffix='closed')

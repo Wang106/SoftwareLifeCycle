@@ -24,7 +24,7 @@ import time
 
 import offline_python_wheelhouse as wheels
 
-REVISION = '0031_optional_asr_associations'
+REVISION = '0033_authorization_receipt'
 BASE = 'docker.io/library/python@sha256:1aaa65a85fda306ffb8b910824d4e93bdce61e212c7e87168123ea3073b41a1a'
 BASE_CONFIG = 'sha256:febd0be41adb897a0ab8f1f1c693d8912669ea60c4940e076e9946b60e210ef0'
 MANIFEST = 'migration-inputs.json'

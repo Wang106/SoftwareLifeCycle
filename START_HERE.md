@@ -2,7 +2,7 @@
 
 Application-release draft creation can leave the project, the standard release, or both unbound. The form at `/releases/application/new` uses dropdowns with a 不选择 / No selection choice. Labels come from the public project catalog and the standard-release catalog, so the lists load while online submission stays disabled. Version, release notes and reason remain typed fields. The draft is still an empty APPLICATION DRAFT.
 
-Schema head in code is `0031_optional_asr_associations`. Missing associations are null. Existing bound rows are not rewritten. The reviewed offline image pin for the older source commit stays `0030_private_upload_sessions`. No AUTH_MODE, deploy flag, Wrangler API base, secret or production write was changed. This checkpoint does not claim CI or a live deployment.
+Schema head in code is `0033_authorization_receipt`. Missing associations are null. Existing bound rows are not rewritten. The reviewed offline image pin for the older source commit stays `0030_private_upload_sessions`. No AUTH_MODE, deploy flag, Wrangler API base, secret or production write was changed. This checkpoint does not claim CI or a live deployment.
 
 Overall remains 36/44=82%, business delta 0;
 modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0.

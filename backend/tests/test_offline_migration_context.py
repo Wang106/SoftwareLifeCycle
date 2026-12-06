@@ -128,7 +128,7 @@ class MigrationInputsTests(unittest.TestCase):
 
     def test_base_head_and_lock_mismatch(self):
         for name, old, new in (
-            ('backend/app/core/config.py', b'0031_optional_asr_associations', b'0028_deployment_actual_guard'),
+            ('backend/app/core/config.py', b'0033_authorization_receipt', b'0028_deployment_actual_guard'),
             ('deploy/offline/base-images.json', b'linux/amd64', b'linux/arm64'),
             ('backend/requirements-linux-cp312.lock', b'alembic==', b'alembic>='),
         ):

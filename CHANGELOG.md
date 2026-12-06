@@ -1,5 +1,15 @@
 # Changelog
 
+## Request-chain transitions, separation of duties and on-behalf acceptance — 2026-12-06
+
+- Add the closing steps the chains were missing: `POST /api/v1/changes/{change_no}/close`, `POST /api/v1/testing/releases/{test_release_no}/receive` and `/close`, `POST /api/v1/releases/{release_id}/effect`, `POST /api/v1/authorizations/{authorization_no}/receipt`.
+- One shared service (`app/services/request_chain.py`) locks the row, guards the source status, appends exactly one audit event keyed by `request_id`, and replays the original result for an identical replay. No new status column was needed because the existing status fields are free strings; the allowed sources are enforced in code.
+- Separation of duties reads the initiator back from the audit trail instead of a new column: whoever recorded `CREATE_DRAFT` / `CREATE` / `DECLARE` / `CREATE_REQUEST` cannot perform the closing step. Legacy rows without an audit trail are allowed and carry `separation_basis="no_initiator_recorded"` rather than pretending the rule was checked.
+- Making a release effective without an effective release decision is refused with `409 approval_required` unless an `exception_reason` is supplied; the reason is stored in the event payload.
+- Production acceptance is recorded by internal staff, so `0033_authorization_receipt` adds `recorded_by`, `on_behalf_of` and `received_at` to `software_authorizations`. `on_behalf_of` is required and must not be blank.
+- The twelve write contracts for these routes are registered, including the five new POST routes; the current-head pins that still named `0031_optional_asr_associations` now name `0033_authorization_receipt` (staging check, retained restore, offline readiness SQL, offline manifest example, demo identities, offline rehearsal constants and their tests).
+- Verified locally: `pytest` 3615 passed; the remaining failures are the offline-bundle suites that also fail on the previous commit in this environment. `alembic upgrade head` reached `0033_authorization_receipt` on a local PostgreSQL 16 and `\d software_authorizations` shows the three new columns.
+
 ## Request-chain role matrix — 2026-12-06
 
 - Add nine project roles for the four application-request chains: `CHANGE_REQUESTER` / `CHANGE_CLOSER`, `TEST_REQUESTER` / `TEST_OWNER`, `RELEASE_REQUESTER` / `RELEASE_APPROVER` / `RELEASE_EFFECTOR`, `PRODUCTION_REQUESTER` / `PRODUCTION_RECORDER`.

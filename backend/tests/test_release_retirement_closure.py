@@ -86,7 +86,7 @@ def test_full_candidate_closure_is_disjoint_exact_and_commands_are_preserved():
         assert len(routes)==1 and not routes[0].deprecated
     from app.write_contracts import PRIVATE_UPLOAD_CONTRACTS, WRITE_CONTRACTS, SESSION_CONTROL_CONTRACTS, ADMIN_CONTROL_CONTRACTS, PRODUCTION_APPROVAL_CONTRACTS, ASR_CREATION_CONTRACTS, ASR_COMPONENT_DECLARATION_CONTRACTS
     writes = {(method, r.path) for r in app.routes for method in (getattr(r,'methods',None) or set()) if method not in {'GET','HEAD','OPTIONS'}}
-    assert len(WRITE_CONTRACTS) == 21
+    assert len(WRITE_CONTRACTS) == 26
     assert set(ASR_CREATION_CONTRACTS) == {('POST', '/api/v1/releases/application')}
     assert not set(ASR_CREATION_CONTRACTS) & (set(WRITE_CONTRACTS) | set(SESSION_CONTROL_CONTRACTS) | set(ADMIN_CONTROL_CONTRACTS) | set(PRODUCTION_APPROVAL_CONTRACTS))
     assert set(ASR_COMPONENT_DECLARATION_CONTRACTS) == {('POST', '/api/v1/application-component-declarations')}
