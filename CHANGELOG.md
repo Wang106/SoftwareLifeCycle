@@ -9,6 +9,7 @@
 - Production acceptance is recorded by internal staff, so `0033_authorization_receipt` adds `recorded_by`, `on_behalf_of` and `received_at` to `software_authorizations`. `on_behalf_of` is required and must not be blank.
 - The twelve write contracts for these routes are registered, including the five new POST routes; the current-head pins that still named `0031_optional_asr_associations` now name `0033_authorization_receipt` (staging check, retained restore, offline readiness SQL, offline manifest example, demo identities, offline rehearsal constants and their tests).
 - The registration form keeps `PROJECT_VIEWER` first in the project-role list, because the first entry is the default selection and the existing tests send it; the nine request-chain roles are appended instead of prepended.
+- The offline-context builder and the generated-SQL and fixed-width contracts now count 33 revisions instead of 31; the builder's own `REVISION` constant already named `0033_authorization_receipt`, so its `MIGRATION_INPUTS_BLOCKED` was the count guard alone.
 - Verified locally: `pytest` 3615 passed; the remaining failures are the offline-bundle suites that also fail on the previous commit in this environment. `alembic upgrade head` reached `0033_authorization_receipt` on a local PostgreSQL 16 and `\d software_authorizations` shows the three new columns.
 
 ## Request-chain role matrix — 2026-12-06
