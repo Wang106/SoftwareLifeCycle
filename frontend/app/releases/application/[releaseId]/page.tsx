@@ -55,6 +55,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <p className="muted"><Localized>{"The release record status is separate from snapshot approval and the formal release decision."}</Localized></p>
     </section>
     <p><Link href={`/commands?${new URLSearchParams({operation: "snapshot", target: profile.id})}`}><Localized>{"Prepare Snapshot request →"}</Localized></Link></p>
+    <p><Link href={`/requests/release-effect/${profile.id}`} prefetch={false}><Localized>{"Make the release effective"}</Localized></Link></p>
     <p><Link href={`/approvals?release_id=${profile.id}`}><Localized>{"Approval history →"}</Localized></Link><Localized>{" · "}</Localized><Link href={`/release-decisions?release_id=${profile.id}`}><Localized>{"Release decision history →"}</Localized></Link></p>
     <p><Link href={`/deployments?${productionScope}`}><Localized>{"Deployment history →"}</Localized></Link><Localized>{" · "}</Localized><Link href={`/production/batches?${productionScope}`}><Localized>{"Batch history →"}</Localized></Link></p>
     <p><Link href={`/distribution/deliveries?release_id=${profile.id}`}><Localized>{"Delivery history →"}</Localized></Link><Localized>{" · "}</Localized><Link href={`/distribution/distributions?release_id=${profile.id}`}><Localized>{"Distribution history →"}</Localized></Link><Localized>{" · "}</Localized><Link href={`/distribution/authorizations?release_id=${profile.id}`}><Localized>{"Production authorizations →"}</Localized></Link></p>

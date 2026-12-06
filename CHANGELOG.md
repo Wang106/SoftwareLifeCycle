@@ -1,5 +1,16 @@
 # Changelog
 
+## Five request-chain actions in the browser — 2026-12-06
+
+- `app/auth/request-chain` is one default-off proxy for the five transitions (change close, test receive, test close, release effect, production receipt). It is enabled only by an exact triple — `REQUEST_CHAIN_SUBMISSION_MODE=enabled`, `REQUEST_CHAIN_APPROVED_API_BASE_URL` equal to the session API base, `REQUEST_CHAIN_APPROVED_APP_ORIGIN` equal to the session origin — the same shape as the other write proxies.
+- `lib/request-chain-command.ts` holds one table of route, role, target pattern and exact body keys per operation, so the page, the proxy and the executor cannot drift. A command with an unknown operation, an extra key or a malformed target is rejected whole.
+- The read-only rule is enforced before anything is sent: a read-only session gets `403 read_only_mode` without a backend POST. A separation-of-duties refusal and a missing approval decision are reported as themselves (`separation_of_duties`, `approval_required`) instead of being flattened into a generic conflict.
+- A malformed success body becomes `outcome_unknown`, never a confirmed transition.
+- `app/requests/[operation]/[target]` renders the chosen transition: only the fields it needs (an `on_behalf_of` for the receipt, an optional `exception_reason` for the effect), the exact request to review, an explicit confirmation, and a result that names the recorded status, the request ID and the original audit number.
+- Entry links sit on the change, test release, application release and authorization detail pages.
+- `scripts/check-browser-auth.cjs` now proves the proxy answers 405/503 with private headers when disabled.
+
+
 ## Start the change chain — 2026-12-06
 
 - `POST /api/v1/changes` drafts a change request as `CHANGE_REQUESTER`. Until now the change chain had a closing step and no start, because change requests only came from seed data.
