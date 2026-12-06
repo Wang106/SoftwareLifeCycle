@@ -44,7 +44,7 @@ function activeLinks(h, path) {
 }
 
 test('every actual sidebar destination is opted in, without marking brand or header links', () => {
-  assert.equal(destinations.length, 21);
+  assert.equal(destinations.length, 22);
   const links = [...navigation.matchAll(/<Link\b[^>]*>/g)].map(match => match[0]);
   for (const link of links) assert.match(link, /\bhighlightCurrent\b/);
   assert.doesNotMatch(layout.replace(navigation, ''), /<Link\b[^>]*\bhighlightCurrent\b/);

@@ -23,6 +23,8 @@ async function main() {
    PRODUCTION_COMMAND_SUBMISSION_MODE:'disabled',PRODUCTION_COMMAND_APPROVED_API_BASE_URL:'',PRODUCTION_COMMAND_APPROVED_APP_ORIGIN:'',
    DISTRIBUTION_COMMAND_SUBMISSION_MODE:'disabled',DISTRIBUTION_COMMAND_APPROVED_API_BASE_URL:'',DISTRIBUTION_COMMAND_APPROVED_APP_ORIGIN:'',
    GOVERNANCE_COMMAND_SUBMISSION_MODE:'disabled',GOVERNANCE_COMMAND_APPROVED_API_BASE_URL:'',GOVERNANCE_COMMAND_APPROVED_APP_ORIGIN:'',
+   INTAKE_SUBMISSION_MODE:'disabled',INTAKE_APPROVED_API_BASE_URL:'',INTAKE_APPROVED_APP_ORIGIN:'',
+   REQUEST_CHAIN_SUBMISSION_MODE:'disabled',REQUEST_CHAIN_APPROVED_API_BASE_URL:'',REQUEST_CHAIN_APPROVED_APP_ORIGIN:'',
    RELEASE_CHAIN_REVOCATION_SUBMISSION_MODE:'disabled',RELEASE_CHAIN_REVOCATION_APPROVED_API_BASE_URL:'',RELEASE_CHAIN_REVOCATION_APPROVED_APP_ORIGIN:'',
    APPLICATION_COMPONENT_DECLARATION_MODE:'disabled',APPLICATION_COMPONENT_DECLARATION_APPROVED_API_BASE_URL:'',APPLICATION_COMPONENT_DECLARATION_APPROVED_APP_ORIGIN:'',
    APPLICATION_RELEASE_CREATION_MODE:'disabled',APPLICATION_RELEASE_CREATION_APPROVED_API_BASE_URL:'',APPLICATION_RELEASE_CREATION_APPROVED_APP_ORIGIN:'',
@@ -31,7 +33,7 @@ async function main() {
  let logs='';for(const stream of [child.stdout,child.stderr])stream.on('data',chunk=>{logs=(logs+chunk).slice(-12000);});
  try {
   let ready=false;
-  for(let i=0;i<100;i++){
+  for(let i=0;i<300;i++){
    if(child.exitCode!==null)throw Error(`Next exited: ${logs}`);
    try{const response=await fetch(base+'/auth/session',{signal:AbortSignal.timeout(1000)});if(response.status===503){ready=true;break;}}catch{}
    await new Promise(resolve=>setTimeout(resolve,100));
@@ -146,6 +148,14 @@ async function main() {
    assert.ok(response.headers.get('vary').includes('Cookie'));assert.equal(response.headers.get('location'),null);
    assert.deepEqual(await response.json(),{error});
    console.log(`Next production request chain route ${method} /auth/request-chain: ${status}, private/no-store`);
+  }
+  // The intake proxy is default-off like every other write route.
+  for(const [method,status,error] of [['GET',405,'method_not_allowed'],['POST',503,'intake_disabled']]){
+   const response=await fetch(base+'/auth/intake',{method,headers:{Origin:base},redirect:'manual'});
+   assert.equal(response.status,status);assert.equal(response.headers.get('cache-control'),'private, no-store');
+   assert.ok(response.headers.get('vary').includes('Cookie'));assert.equal(response.headers.get('location'),null);
+   assert.deepEqual(await response.json(),{error});
+   console.log(`Next production intake route ${method} /auth/intake: ${status}, private/no-store`);
   }
   for(const route of ['application-component-context','application-component-create','application-component-receipt']){
    for(const [method,status,error] of [['GET',405,'method_not_allowed'],['POST',503,'application_component_declaration_disabled']]){

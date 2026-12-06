@@ -1363,3 +1363,27 @@ export async function executeChainCommand(config:SessionConfig,cookie:string|und
   const receipt=projectChainReceipt(result.value,command);
   return receipt?{status:200,value:receipt}:{status:502,value:{error:'outcome_unknown'}};
 }
+
+/** Three creation commands; the operation is allowlisted, the body exact. */
+export async function executeIntakeCommand(config:SessionConfig,cookie:string|undefined,
+  input:unknown,fetcher:typeof fetch=fetch):Promise<{status:number;value:unknown}> {
+  const {parseIntakeCommand,intakePath,projectIntakeReceipt}=await import('./intake-command');
+  const command=parseIntakeCommand(input);
+  if(!command)return {status:400,value:{error:'invalid_request'}};
+  const identity=await resolveSession(config,cookie,fetcher);
+  if(!identity)return {status:401,value:{error:'session_required'}};
+  if(identity.read_only_mode)return {status:403,value:{error:'read_only_mode'}};
+  const envelope=await openCookie(config,SESSION_COOKIE,cookie) as Envelope;
+  const result=await privateRequest(config,intakePath(command),envelope.token,fetcher,
+    {method:'POST',body:JSON.stringify(command.body)},envelope.sid);
+  if(!result)return {status:502,value:{error:'outcome_unknown'}};
+  if(result.status!==200&&result.status!==201){
+    const detail=result.value&&typeof result.value==='object'?(result.value as Record<string,unknown>).detail:null;
+    if(result.status===404&&detail==='customer not found')return {status:404,value:{error:'customer_not_found'}};
+    if(result.status===409&&detail==='separation_of_duties')return {status:409,value:{error:'separation_of_duties'}};
+    const denied:Record<number,string>={401:'session_required',403:'forbidden',404:'project_not_found',409:'already_exists',422:'invalid_request'};
+    return denied[result.status]?{status:result.status,value:{error:denied[result.status]}}:{status:502,value:{error:'outcome_unknown'}};
+  }
+  const receipt=projectIntakeReceipt(result.value,command);
+  return receipt?{status:200,value:receipt}:{status:502,value:{error:'outcome_unknown'}};
+}
