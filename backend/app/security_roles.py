@@ -18,6 +18,9 @@ PROJECT_ROLES = frozenset(
         "RELEASE_EFFECTOR",
         "PRODUCTION_REQUESTER",
         "PRODUCTION_RECORDER",
+        # Project administration: creates customers and projects. It grants no
+        # transition inside a request chain; those stay with the chain roles.
+        "PROJECT_ADMIN",
         # Legacy flow roles. Integration, delivery, deployment and batch steps
         # keep using these; CONTRIBUTOR also stays accepted for the three
         # requester steps so existing grants do not lose access.

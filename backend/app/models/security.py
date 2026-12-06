@@ -98,7 +98,7 @@ class ProjectMembership(Base):
             "role IN ('CHANGE_REQUESTER','CHANGE_CLOSER','TEST_REQUESTER','TEST_OWNER',"
             "'RELEASE_REQUESTER','RELEASE_APPROVER','RELEASE_EFFECTOR','PRODUCTION_REQUESTER',"
             "'PRODUCTION_RECORDER','PROJECT_VIEWER','CONTRIBUTOR','REVIEWER','RELEASE_AUTHORITY',"
-            "'DISTRIBUTION_AUTHORITY','PRODUCTION_AUTHORITY','PRODUCTION_OPERATOR')",
+            "'DISTRIBUTION_AUTHORITY','PRODUCTION_AUTHORITY','PRODUCTION_OPERATOR','PROJECT_ADMIN')",
             name="ck_project_membership_role",
         ),
         CheckConstraint("status IN ('ACTIVE','SUSPENDED')", name="ck_project_membership_status"),

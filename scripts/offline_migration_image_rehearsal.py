@@ -428,9 +428,9 @@ def main():
             assert declarations['down_revision'] == previous
             assert declarations['branch_labels'] is None and declarations['depends_on'] is None
             previous = declarations['revision']; count += 1
-    assert count == 33 and previous == '0033_authorization_receipt'
+    assert count == 34 and previous == '0034_project_admin'
     print(json.dumps({'status': 'MIGRATION_DEPENDENCIES_AND_SOURCE_VERIFIED', 'wheel_count': 30,
-                      'migration_count': 33, 'source_file_count': len(files), 'database_connected': False,
+                      'migration_count': 34, 'source_file_count': len(files), 'database_connected': False,
                       'migrations_executed': False}, sort_keys=True))
 try:
     main()
