@@ -16,7 +16,7 @@ def test_upload_session_is_the_single_additive_migration_head():
     scripts = ScriptDirectory.from_config(config)
     assert scripts.get_heads() == [CURRENT_HEAD]
     assert scripts.get_revision('0032_role_matrix').down_revision == '0031_optional_asr_associations'
-    assert scripts.get_revision(CURRENT_HEAD).down_revision == '0032_role_matrix'
+    assert scripts.get_revision(CURRENT_HEAD).down_revision == '0033_authorization_receipt'
     assert len(list(scripts.walk_revisions())) == 34
 
 

@@ -33,7 +33,7 @@ FORMAT = 'slc-offline-migration-image-rehearsal-v1'
 SUCCESS = 'MIGRATION_IMAGE_SMOKE_PASSED_NOT_DATABASE_ACCEPTANCE'
 # Fixed structural expectation for the applied chain. The in-container PROBE below
 # repeats the same count and head because it runs without this module on its path.
-MIGRATION_COUNT = 33
+MIGRATION_COUNT = 34
 MIN_FREE = 20 * 1024**3
 MAX_TAR = migration.MAX_CONTEXT_BYTES + 8 * 1024**2
 BUILD_SOURCES = frozenset({
