@@ -11,7 +11,7 @@ from app.auth import AuthenticatedPrincipal
 from app.core.config import settings
 from app.models.approval import ApprovalRequest
 from app.models.change import Issue, IssueChangeRequestRelation, SoftwareChangeRequest
-from app.models.core import ApplicationReleaseDetail, Release
+from app.models.core import ApplicationReleaseDetail, Project, Release
 from app.models.distribution import DeliveryPackage, Distribution, SoftwareAuthorization
 from app.models.production import Deployment
 from app.models.security import GlobalRoleAssignment, ProjectMembership, SoftwareMembership
@@ -78,6 +78,33 @@ def _has_software_role(
     ) is not None
 
 
+def _has_global_role(db: Session, principal_id: uuid.UUID, role: str) -> bool:
+    return db.scalar(
+        select(GlobalRoleAssignment.id).where(
+            GlobalRoleAssignment.principal_id == principal_id,
+            GlobalRoleAssignment.role == role,
+            GlobalRoleAssignment.status == "ACTIVE",
+        ).limit(1)
+    ) is not None
+
+
+def _has_project_admin(db: Session, principal_id: uuid.UUID, customer_id: uuid.UUID | None = None) -> bool:
+    statement = (
+        select(ProjectMembership.id)
+        .where(
+            ProjectMembership.principal_id == principal_id,
+            ProjectMembership.role == "PROJECT_ADMIN",
+            ProjectMembership.status == "ACTIVE",
+        )
+        .limit(1)
+    )
+    if customer_id is not None:
+        statement = statement.join(Project, Project.id == ProjectMembership.project_id).where(
+            Project.customer_id == customer_id
+        )
+    return db.scalar(statement) is not None
+
+
 def _require_any_scope(
     request: Request | None,
     db: Session,
@@ -137,6 +164,35 @@ def authorize_release(
         software_ids=([software_id] if software_id else []),
         software_roles=software_roles,
     )
+
+
+def authorize_auditor(request: Request | None, db: Session) -> None:
+    """Read-only audit access. The platform administrator already sees everything."""
+    principal = _principal(request)
+    if principal is None or _has_global_admin(db, principal.id):
+        return
+    if _has_global_role(db, principal.id, "AUDITOR"):
+        return
+    raise AuthorizationError("insufficient_scope")
+
+
+def authorize_customer_creation(request: Request | None, db: Session) -> None:
+    principal = _principal(request)
+    if principal is None or _has_global_admin(db, principal.id):
+        return
+    if _has_project_admin(db, principal.id):
+        return
+    raise AuthorizationError("insufficient_scope")
+
+
+def authorize_project_creation(request: Request | None, db: Session, customer_id: uuid.UUID) -> None:
+    """A project administrator only creates projects under its own customer."""
+    principal = _principal(request)
+    if principal is None or _has_global_admin(db, principal.id):
+        return
+    if _has_project_admin(db, principal.id, customer_id):
+        return
+    raise AuthorizationError("insufficient_scope")
 
 
 def authorize_project(

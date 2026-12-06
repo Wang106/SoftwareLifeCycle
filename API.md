@@ -111,6 +111,11 @@ The detailed security/consistency review is maintained in [docs/write-contracts.
 | POST | `/api/v1/deliveries/{target_id}/revocations` | Permanently revoke a delivery package |
 | POST | `/api/v1/distributions/{target_id}/revocations` | Permanently revoke a distribution |
 | POST | `/api/v1/authorizations/{target_id}/revocations` | Permanently revoke an authorization |
+| POST | `/api/v1/customers` | Create a customer (`PLATFORM_ADMIN` or `PROJECT_ADMIN`) |
+| POST | `/api/v1/projects` | Create a project under a customer (`PLATFORM_ADMIN` or `PROJECT_ADMIN` of that customer) |
+| POST | `/api/v1/changes` | Draft a change request (`CHANGE_REQUESTER`) |
+| GET | `/api/v1/audit/trail` | Read the recorded trail (`AUDITOR` or `PLATFORM_ADMIN`) |
+| GET | `/api/v1/project-workspace/{project_id}` | Read one project's work (`PROJECT_VIEWER` or `PLATFORM_ADMIN`) |
 
 ## Safety and consistency rules
 
