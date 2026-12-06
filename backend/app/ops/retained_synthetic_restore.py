@@ -20,7 +20,7 @@ import psycopg
 
 from app.ops import postgresql_backup_restore as backup
 
-SUPPORTED_REVISION = "0033_authorization_receipt"
+SUPPORTED_REVISION = "0034_project_admin"
 REPORT_NAME = "retained-synthetic-restore.json"
 
 

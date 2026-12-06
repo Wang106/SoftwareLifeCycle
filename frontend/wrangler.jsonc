@@ -8,7 +8,13 @@
     "nodejs_compat"
   ],
   "vars": {
-    "API_BASE_URL": "https://softwarelifecycle-api-test-bdce.onrender.com"
+    "API_BASE_URL": "https://softwarelifecycle-api-test-bdce.onrender.com",
+    "REQUEST_CHAIN_SUBMISSION_MODE": "enabled",
+    "REQUEST_CHAIN_APPROVED_API_BASE_URL": "https://softwarelifecycle-api-test-bdce.onrender.com",
+    "REQUEST_CHAIN_APPROVED_APP_ORIGIN": "https://softwarelifecycle.whf969.com",
+    "INTAKE_SUBMISSION_MODE": "enabled",
+    "INTAKE_APPROVED_API_BASE_URL": "https://softwarelifecycle-api-test-bdce.onrender.com",
+    "INTAKE_APPROVED_APP_ORIGIN": "https://softwarelifecycle.whf969.com"
   },
   "routes": [
     {

@@ -57,6 +57,8 @@ from app.api.distribution_catalog import router as distribution_catalog_router
 from app.api.production_catalog import router as production_catalog_router
 from app.api.governance_catalog import router as governance_catalog_router
 from app.api.revocations import router as revocations_router
+from app.api.intake import router as intake_router
+from app.api.governance_reads import router as governance_reads_router
 from app.core.config import settings
 from app.core.db import engine
 from app.auth import AuthenticationError, authenticate_write_request
@@ -120,6 +122,8 @@ app.include_router(distribution_catalog_router)
 app.include_router(production_catalog_router)
 app.include_router(governance_catalog_router)
 app.include_router(revocations_router)
+app.include_router(intake_router)
+app.include_router(governance_reads_router)
 app.include_router(current_identity_router)
 app.include_router(browser_sessions_router)
 app.include_router(membership_admin_router)

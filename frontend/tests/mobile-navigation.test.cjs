@@ -168,7 +168,7 @@ test('menu stays closed on a wide viewport and opens an accessible drawer on a n
   assert.equal(h.content().props.inert, undefined);
   assert.equal(h.text(h.visibleLabel()), 'Menu');
   const nav = h.nodes().find(node => node.props?.className === 'nav');
-  assert.equal(h.nodes(nav).filter(node => typeof node.props?.href === 'string').length, 21);
+  assert.equal(h.nodes(nav).filter(node => typeof node.props?.href === 'string').length, 22);
   h.setMedia(false);
   h.open();
   assert.equal(h.shellClass(), 'shell');

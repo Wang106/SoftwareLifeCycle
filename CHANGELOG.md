@@ -1,5 +1,15 @@
 # Changelog
 
+## Organization intake, and the two roles that had no endpoint — 2026-12-06
+
+- `PROJECT_ADMIN` becomes a project membership role (migration `0034_project_admin`, check constraint replaced, not widened). Project administration is its own job: it creates customers and projects and grants nothing inside a request chain.
+- `POST /api/v1/customers` and `POST /api/v1/projects` are the two objects that could previously only be written by hand. Both take the `request_id` as the row id, append exactly one audit event naming the authenticated principal, and replay the first row only when every declared field and the actor still match. A project administrator may only add a project inside a customer it already administers; the platform administrator may add anywhere. Both are write contracts 28 and 29.
+- `GET /api/v1/audit/trail` is the auditor's read: `AUDITOR` (or the platform administrator) sees the recorded trail, still excluding the private ASR and upload receipt families, which stay behind their own reviewed path.
+- `GET /api/v1/project-workspace/{project_id}` is the project viewer's read: `PROJECT_VIEWER` gets one project's change requests, application releases, test releases and authorizations in one answer. Both reads work in read-only mode and add no write contract.
+- `app/intake` and `app/intake/[operation]` render one form per creation from a single table, so the page, the proxy and the executor cannot drift; `/auth/intake` is the default-off proxy with its own exact triple (`INTAKE_SUBMISSION_MODE`, `INTAKE_APPROVED_API_BASE_URL`, `INTAKE_APPROVED_APP_ORIGIN`) and an 16 KiB bound because a change draft carries long text.
+- Both chains are now enabled for the production Worker in `wrangler.jsonc`: the six variables name the session API base and the production origin, so the gate still fails closed if either drifts. Previews stay read-only because their variable block is unchanged and a test keeps it that way.
+- The migration head moves to `0034_project_admin`; every revision constant, offline manifest example, readiness SQL and migration count follows it.
+
 ## Five request-chain actions in the browser — 2026-12-06
 
 - `app/auth/request-chain` is one default-off proxy for the five transitions (change close, test receive, test close, release effect, production receipt). It is enabled only by an exact triple — `REQUEST_CHAIN_SUBMISSION_MODE=enabled`, `REQUEST_CHAIN_APPROVED_API_BASE_URL` equal to the session API base, `REQUEST_CHAIN_APPROVED_APP_ORIGIN` equal to the session origin — the same shape as the other write proxies.

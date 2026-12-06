@@ -63,12 +63,26 @@ WRITE_CONTRACTS: dict[tuple[str, str], WriteContract] = {
         concurrency="ROW_LOCK", planned_roles=frozenset({"PRODUCTION_AUTHORITY"}),
         known_gap="Browser submission remains disabled; backend command is permanent.",
     ),
+    ("POST", "/api/v1/customers"): WriteContract(
+        operation="Create a customer",
+        scope="new customer row, no existing project",
+        actor_source="DECLARED_REQUIRED", audit="ATOMIC_APPEND", idempotency="REQUEST_ID",
+        concurrency="NONE", planned_roles=frozenset({"PROJECT_ADMIN", "PLATFORM_ADMIN"}),
+        known_gap="The code is unique, so two simultaneous attempts race on the index, not on a lock.",
+    ),
+    ("POST", "/api/v1/projects"): WriteContract(
+        operation="Create a project under a customer",
+        scope="new project row and its existing customer",
+        actor_source="DECLARED_REQUIRED", audit="ATOMIC_APPEND", idempotency="REQUEST_ID",
+        concurrency="NONE", planned_roles=frozenset({"PROJECT_ADMIN", "PLATFORM_ADMIN"}),
+        known_gap="A project administrator is scoped to its own customer; two administrators of one customer race on the code index.",
+    ),
     ("POST", "/api/v1/changes"): WriteContract(
         operation="Draft a software change request",
         scope="change request and its project",
         actor_source="NONE", audit="ATOMIC_APPEND", idempotency="REQUEST_ID",
         concurrency="ROW_LOCK", planned_roles=frozenset({"CHANGE_REQUESTER"}),
-        known_gap="No browser form submits this draft yet.",
+        known_gap="A project administrator is not accepted here; drafting stays with CHANGE_REQUESTER.",
     ),
     ("POST", "/api/v1/changes/{change_no}/close"): WriteContract(
         operation="Close a software change request",

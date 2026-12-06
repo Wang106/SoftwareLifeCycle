@@ -22,7 +22,7 @@ Blocked = builder.Blocked
 require = builder.require
 exact = builder.exact
 ROOT = Path(__file__).resolve().parents[1]
-HEAD = '0033_authorization_receipt'
+HEAD = '0034_project_admin'
 PG_IMAGE = 'postgres@sha256:5983db9a9c6ad225a48a46cfe2e03e6680b1826662befd0465eb05b34cb1c64e'
 PG_ID = 'sha256:cadebe7c08430c896edac883fa92f8de2c36e330805e770fbee8a7eae13f144f'
 LABEL = 'org.software-lifecycle.migration-database-rehearsal'
@@ -49,7 +49,7 @@ assert os.readlink('/proc/self/ns/net') == sys.argv[1]
 sys.path.insert(0, '/app')
 from alembic import command
 from alembic.config import Config
-command.upgrade(Config('/app/alembic.ini'), '0033_authorization_receipt')
+command.upgrade(Config('/app/alembic.ini'), '0034_project_admin')
 print('MIGRATION_COMMAND_COMPLETED')
 '''
 EMPTY_SQL = "SELECT json_build_object('version',current_setting('server_version_num')::int,'relations',(SELECT count(*) FROM pg_catalog.pg_class WHERE relnamespace='public'::regnamespace),'functions',(SELECT count(*) FROM pg_catalog.pg_proc WHERE pronamespace='public'::regnamespace));"
