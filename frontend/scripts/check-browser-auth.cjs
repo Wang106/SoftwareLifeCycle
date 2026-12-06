@@ -139,6 +139,14 @@ async function main() {
    assert.ok(!html.includes(language==='zh'?'提交组件声明':'Submit component declaration'));
    console.log(`Application component SSR ${language}: exact ASR, editable preparation, no-store and no upload/send`);
   }
+  // The request-chain proxy is default-off like every other write route.
+  for(const [method,status,error] of [['GET',405,'method_not_allowed'],['POST',503,'request_chain_disabled']]){
+   const response=await fetch(base+'/auth/request-chain',{method,headers:{Origin:base},redirect:'manual'});
+   assert.equal(response.status,status);assert.equal(response.headers.get('cache-control'),'private, no-store');
+   assert.ok(response.headers.get('vary').includes('Cookie'));assert.equal(response.headers.get('location'),null);
+   assert.deepEqual(await response.json(),{error});
+   console.log(`Next production request chain route ${method} /auth/request-chain: ${status}, private/no-store`);
+  }
   for(const route of ['application-component-context','application-component-create','application-component-receipt']){
    for(const [method,status,error] of [['GET',405,'method_not_allowed'],['POST',503,'application_component_declaration_disabled']]){
     const response=await fetch(`${base}/auth/${route}`,{method,headers:{Origin:base},redirect:'manual'});

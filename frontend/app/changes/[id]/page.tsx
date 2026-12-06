@@ -10,6 +10,7 @@ export default async function Page({params,searchParams}: {params: Promise<{id:s
   if (!change || change.request_no !== id) return <section className="panel"><h1><Localized>{'Change request unavailable'}</Localized></h1><p className="muted"><Localized>{'The request was not found or the API could not be reached.'}</Localized></p><Link href="/changes"><Localized>{'← All change requests'}</Localized></Link></section>;
   return <Localized>
     <p><Link href={`/resources?entity_type=SCR&entity_id=${change.id}`}><Localized>{'Materials & evidence references →'}</Localized></Link></p>
+    <p><Link href={`/requests/change-close/${encodeURIComponent(change.request_no)}`} prefetch={false}><Localized>{'Close the change request'}</Localized></Link></p>
     <div className="top"><div><div className="eyebrow"><Localized>{'SOFTWARE CHANGE REQUEST · '}</Localized>{change.request_no}</div><h1><Localized>{change.title}</Localized></h1>
       <p className="muted"><Localized>{change.scope}</Localized> · <Localized>{change.change_type}</Localized> · <Localized>{'Source'}</Localized>: <Localized>{change.source}</Localized></p></div>
       <span className={'status ' + (change.status.includes('READY') || change.status === 'RELEASED' ? 'pass' : 'warning')}><Localized>{change.status.replaceAll('_',' ')}</Localized></span></div>

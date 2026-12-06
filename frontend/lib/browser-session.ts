@@ -1332,3 +1332,34 @@ export async function privateUploadSession(config:SessionConfig,cookie:string|un
   return fetcher(config.apiBase+path,{method,body:body as BodyInit|undefined,headers:{Authorization:`Bearer ${envelope.token}`,'X-Browser-Session':envelope.sid,Accept:'application/json',...(body!==undefined?{'Content-Type':typeof body==='string'?'application/json':'application/octet-stream'}:{})},cache:'no-store',redirect:'manual'});
  }};
 }
+
+/**
+ * Execute one application-request-chain transition.
+ *
+ * The browser may only pick an operation and fill declared fields; the route, the
+ * method and the credentials are fixed here. A read-only session is refused before
+ * anything is sent, and a separation-of-duties refusal is reported as itself rather
+ * than flattened into a generic conflict.
+ */
+export async function executeChainCommand(config:SessionConfig,cookie:string|undefined,
+  input:unknown,fetcher:typeof fetch=fetch):Promise<{status:number;value:unknown}> {
+  const {parseChainCommand,chainPath,projectChainReceipt}=await import('./request-chain-command');
+  const command=parseChainCommand(input);
+  if(!command)return {status:400,value:{error:'invalid_request'}};
+  const identity=await resolveSession(config,cookie,fetcher);
+  if(!identity)return {status:401,value:{error:'session_required'}};
+  if(identity.read_only_mode)return {status:403,value:{error:'read_only_mode'}};
+  const envelope=await openCookie(config,SESSION_COOKIE,cookie) as Envelope;
+  const result=await privateRequest(config,chainPath(command),envelope.token,fetcher,
+    {method:'POST',body:JSON.stringify(command.body)},envelope.sid);
+  if(!result)return {status:502,value:{error:'outcome_unknown'}};
+  if(result.status!==200&&result.status!==201){
+    const detail=result.value&&typeof result.value==='object'?(result.value as Record<string,unknown>).detail:null;
+    if(result.status===403&&detail==='separation_of_duties')return {status:403,value:{error:'separation_of_duties'}};
+    if(result.status===409&&detail==='approval_required')return {status:409,value:{error:'approval_required'}};
+    const denied:Record<number,string>={401:'session_required',403:'forbidden',404:'target_not_found',409:'transition_conflict',422:'invalid_request'};
+    return denied[result.status]?{status:result.status,value:{error:denied[result.status]}}:{status:502,value:{error:'outcome_unknown'}};
+  }
+  const receipt=projectChainReceipt(result.value,command);
+  return receipt?{status:200,value:receipt}:{status:502,value:{error:'outcome_unknown'}};
+}
