@@ -1,5 +1,11 @@
 # Changelog
 
+## Request-chain role matrix — 2026-12-06
+
+- Add nine project roles for the four application-request chains: `CHANGE_REQUESTER` / `CHANGE_CLOSER`, `TEST_REQUESTER` / `TEST_OWNER`, `RELEASE_REQUESTER` / `RELEASE_APPROVER` / `RELEASE_EFFECTOR`, `PRODUCTION_REQUESTER` / `PRODUCTION_RECORDER`.
+- Schema `0032_role_matrix` widens `ck_project_membership_role`. Existing flow roles stay valid and `CONTRIBUTOR` keeps working for the three requester steps, so grants made before this revision do not lose access. No row is rewritten.
+- New guard test asserts the Python role vocabulary equals the database constraint, and the migration rehearsal plus read-only API rehearsal now expect 32 migrations and `0032_role_matrix`.
+
 ## Merges reconciled — 2026-12-05
 
 - PR #272 (intranet Entra email pilot) merged as `2730588`. The macOS browser job had been cancelled for lack of a runner in the previous attempt; the rerun on `01f61ce` passed backend, frontend, the isolated Chromium journey and CI acceptance.

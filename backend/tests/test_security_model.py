@@ -1,7 +1,8 @@
+import re
 import uuid
 
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import CheckConstraint, create_engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -60,12 +61,20 @@ def context(db):
     return project, software, principal, service
 
 
+def test_project_role_vocabulary_matches_the_database_constraint():
+    check = next(constraint for constraint in ProjectMembership.__table__.constraints
+                 if isinstance(constraint, CheckConstraint)
+                 and constraint.name == "ck_project_membership_role")
+    declared = set(re.findall(r"'([A-Z_]+)'", str(check.sqltext)))
+    assert declared == PROJECT_ROLES
+
+
 def test_role_sets_are_disjoint_and_schema_head_is_current():
     assert not (GLOBAL_ROLES & SOFTWARE_ROLES)
     assert not (GLOBAL_ROLES & PROJECT_ROLES)
     assert not (SOFTWARE_ROLES & PROJECT_ROLES)
     assert ALL_ROLES == GLOBAL_ROLES | SOFTWARE_ROLES | PROJECT_ROLES
-    assert settings.required_db_revision == "0031_optional_asr_associations"
+    assert settings.required_db_revision == "0032_role_matrix"
 
 
 def test_user_and_service_principals_accept_scoped_grants_without_credentials():
