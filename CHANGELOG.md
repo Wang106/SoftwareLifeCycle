@@ -1,5 +1,13 @@
 # Changelog
 
+## Start the change chain — 2026-12-06
+
+- `POST /api/v1/changes` drafts a change request as `CHANGE_REQUESTER`. Until now the change chain had a closing step and no start, because change requests only came from seed data.
+- The draft is written with a `CREATE_DRAFT` audit event naming the acting principal, so the existing closing step now refuses a self-close on real drafts instead of falling back to `separation_basis="no_initiator_recorded"`. A test moves the requester into `CHANGE_CLOSER` and still gets `403 separation_of_duties`.
+- Scope guards: the project and the software product must exist, a named customer must own the project, and a `CUSTOMER` request cannot claim `PLATFORM` scope.
+- `POST /api/v1/changes` is registered as the twenty-seventh write contract, with `REQUEST_ID` idempotency and a row lock; the three contract-count assertions moved with it.
+
+
 ## Request-chain transitions, separation of duties and on-behalf acceptance — 2026-12-06
 
 - Add the closing steps the chains were missing: `POST /api/v1/changes/{change_no}/close`, `POST /api/v1/testing/releases/{test_release_no}/receive` and `/close`, `POST /api/v1/releases/{release_id}/effect`, `POST /api/v1/authorizations/{authorization_no}/receipt`.
