@@ -43,6 +43,7 @@ from app.api.private_evidence_selection import router as private_evidence_select
 from app.api.distribution import router as distribution_router
 from app.api.production import router as production_router
 from app.api.activity import router as activity_router
+from app.api.change_lifecycle import router as change_lifecycle_router
 from app.api.search import router as search_router
 from app.api.organizations import router as organizations_router
 from app.api.impact import router as impact_router
@@ -99,6 +100,7 @@ app.include_router(private_distribution_selection_router)
 app.include_router(private_evidence_selection_router)
 app.include_router(distribution_router)
 app.include_router(production_router)
+app.include_router(change_lifecycle_router)
 app.include_router(activity_router)
 app.include_router(search_router)
 app.include_router(organizations_router)

@@ -6,6 +6,21 @@ SOFTWARE_ROLES = frozenset({"SOFTWARE_VIEWER", "SOFTWARE_MAINTAINER"})
 
 PROJECT_ROLES = frozenset(
     {
+        # Application-request chain: four object types, each with an explicit
+        # starter and a closer. A principal may hold several of them at once; the
+        # separation-of-duties checks run per record, not per grant.
+        "CHANGE_REQUESTER",
+        "CHANGE_CLOSER",
+        "TEST_REQUESTER",
+        "TEST_OWNER",
+        "RELEASE_REQUESTER",
+        "RELEASE_APPROVER",
+        "RELEASE_EFFECTOR",
+        "PRODUCTION_REQUESTER",
+        "PRODUCTION_RECORDER",
+        # Legacy flow roles. Integration, delivery, deployment and batch steps
+        # keep using these; CONTRIBUTOR also stays accepted for the three
+        # requester steps so existing grants do not lose access.
         "PROJECT_VIEWER",
         "CONTRIBUTOR",
         "REVIEWER",

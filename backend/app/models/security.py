@@ -95,7 +95,9 @@ class ProjectMembership(Base):
     __table_args__ = (
         UniqueConstraint("principal_id", "project_id", "role", name="uq_project_membership"),
         CheckConstraint(
-            "role IN ('PROJECT_VIEWER','CONTRIBUTOR','REVIEWER','RELEASE_AUTHORITY',"
+            "role IN ('CHANGE_REQUESTER','CHANGE_CLOSER','TEST_REQUESTER','TEST_OWNER',"
+            "'RELEASE_REQUESTER','RELEASE_APPROVER','RELEASE_EFFECTOR','PRODUCTION_REQUESTER',"
+            "'PRODUCTION_RECORDER','PROJECT_VIEWER','CONTRIBUTOR','REVIEWER','RELEASE_AUTHORITY',"
             "'DISTRIBUTION_AUTHORITY','PRODUCTION_AUTHORITY','PRODUCTION_OPERATOR')",
             name="ck_project_membership_role",
         ),

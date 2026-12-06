@@ -1,7 +1,8 @@
 import uuid
+from datetime import datetime, timezone
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
@@ -13,6 +14,7 @@ from app.models.snapshot import ReleaseSnapshot, SnapshotArtifact
 from app.models.production import Deployment, ProductionBatch
 from app.services.distribution import DistributionError, DistributionService
 from app.authorization import (
+    AuthorizationError,
     authorize_delivery_package,
     authorize_distribution,
     authorize_project,
@@ -20,6 +22,7 @@ from app.authorization import (
 )
 from app.actor import resolve_actor
 from app.services.revocation import RevocationError, governance_state
+from app.services.request_chain import TransitionError, apply_transition
 
 router = APIRouter(prefix="/api/v1", tags=["distribution"])
 
@@ -558,3 +561,55 @@ def authorization_approval_receipt(authorization_no: str, request_id: uuid.UUID,
         return AuthorizationApprovalService(db).receipt(authorization_no, request, request_id)
     except DistributionError as exc:
         raise HTTPException(409, str(exc)) from exc
+
+class AuthorizationReceiptRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    request_id: uuid.UUID
+    actor_name: str = Field(min_length=1, max_length=120)
+    on_behalf_of: str = Field(min_length=1, max_length=200)
+    reason: str = Field(min_length=1, max_length=4000)
+
+    @field_validator("actor_name", "on_behalf_of", "reason")
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError("must not be blank")
+        return value.strip()
+
+
+@router.post("/authorizations/{authorization_no}/receipt")
+def record_authorization_receipt(
+    authorization_no: str,
+    payload: AuthorizationReceiptRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """Record that the line accepted the release. Internal staff record it, so both
+    the login identity and the party being represented are stored."""
+    row = db.scalars(select(SoftwareAuthorization)
+                     .where(SoftwareAuthorization.authorization_no == authorization_no)
+                     .with_for_update()).first()
+    if row is None:
+        raise HTTPException(404, "authorization not found")
+    try:
+        authorize_project(request, db, row.project_id, "PRODUCTION_RECORDER")
+        actor = resolve_actor(request, payload.actor_name)
+        recorded_by = actor.name
+        moved, applied = apply_transition(
+            db, row=row, entity_type="PRODUCTION_AUTHORIZATION", entity_ref=row.authorization_no,
+            request_id=payload.request_id, event_prefix="EVT-PA-RECEIPT-",
+            event_type="PRODUCTION_AUTHORIZATION", action="RECEIVE",
+            allowed_from=frozenset({"DRAFT", "APPROVED"}), target_status="RECEIVED",
+            actor=actor, reason=payload.reason,
+            request_content={"authorization_no": authorization_no, "reason": payload.reason,
+                             "on_behalf_of": payload.on_behalf_of},
+            summary=f"{row.authorization_no}: received on behalf of {payload.on_behalf_of}",
+            extra_payload={"recorded_by": recorded_by, "on_behalf_of": payload.on_behalf_of},
+            attrs={"recorded_by": recorded_by, "on_behalf_of": payload.on_behalf_of,
+                   "received_at": datetime.now(timezone.utc)},
+        )
+    except (TransitionError, AuthorizationError) as exc:
+        db.rollback()
+        raise HTTPException(getattr(exc, "status_code", 403), str(exc)) from exc
+    return {"authorization_no": moved.authorization_no, "status": moved.status,
+            "recorded_by": recorded_by, "on_behalf_of": payload.on_behalf_of, "applied": applied}

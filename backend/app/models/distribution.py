@@ -61,4 +61,9 @@ class SoftwareAuthorization(Base):
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="DRAFT")
     batch_limit: Mapped[int | None] = mapped_column(Integer)
     restriction_note: Mapped[str | None] = mapped_column(Text)
+    # Who recorded the line acceptance and which party it represents. Internal staff
+    # record it on behalf of the line, so one column alone would misattribute the party.
+    recorded_by: Mapped[str | None] = mapped_column(String(200))
+    on_behalf_of: Mapped[str | None] = mapped_column(String(200))
+    received_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

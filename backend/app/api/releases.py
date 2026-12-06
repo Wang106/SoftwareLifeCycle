@@ -1,14 +1,17 @@
 import uuid
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Body
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from app.core.db import SessionLocal
+from app.models.audit import AuditEvent
 from app.models.core import Release
 from app.models.snapshot import ReleaseSnapshot
 from app.services.snapshot import SnapshotError, SnapshotService
-from app.authorization import authorize_release
+from app.authorization import AuthorizationError, authorize_release
+from app.services.request_chain import TransitionError, apply_transition
+from app.services.release_decision import effective_release_decision
 from app.actor import resolve_actor
 
 router = APIRouter(prefix="/releases", tags=["releases"])
@@ -75,3 +78,65 @@ def create_snapshot(
         return {"id": str(s.id), "snapshot_no": s.snapshot_no, "content_hash": s.content_hash, "status": s.status}
     except SnapshotError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+class EffectReleaseRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    request_id: uuid.UUID
+    actor_name: str = Field(min_length=1, max_length=120)
+    reason: str = Field(min_length=1, max_length=4000)
+    exception_reason: str | None = Field(default=None, max_length=4000)
+
+    @field_validator('actor_name', 'reason')
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError('must not be blank')
+        return value.strip()
+
+    @field_validator('exception_reason')
+    @classmethod
+    def exception_nonblank(cls, value):
+        if value is None:
+            return None
+        if not value.strip():
+            raise ValueError('must not be blank')
+        return value.strip()
+
+
+@router.post('/{release_id}/effect')
+def effect_release(release_id: uuid.UUID, body: EffectReleaseRequest, request: Request,
+                   db: Session = Depends(get_db)):
+    row = db.scalars(select(Release).where(Release.id == release_id).with_for_update()).first()
+    if row is None:
+        raise HTTPException(404, 'release not found')
+    try:
+        authorize_release(request, db, row.id, project_roles=frozenset({'RELEASE_EFFECTOR'}))
+        actor = resolve_actor(request, body.actor_name)
+        extra = {}
+        decision = effective_release_decision(db, row.id)
+        if decision is None:
+            if not body.exception_reason:
+                raise TransitionError('approval_required', 409)
+            extra['exception_reason'] = body.exception_reason
+        else:
+            extra['decision_no'] = decision.decision_no
+            approver = db.scalars(select(AuditEvent).where(
+                AuditEvent.entity_id == decision.id,
+                AuditEvent.actor_principal_id.is_not(None),
+            ).order_by(AuditEvent.occurred_at.desc())).first()
+            if approver is not None and actor.principal_id == approver.actor_principal_id:
+                raise TransitionError('separation_of_duties', 403)
+        moved, applied = apply_transition(
+            db, row=row, entity_type='RELEASE', entity_ref=str(row.id), request_id=body.request_id,
+            event_prefix='EVT-REL-EFFECT-', event_type='RELEASE', action='EFFECT',
+            allowed_from=frozenset({'DRAFT', 'SUBMITTED', 'APPROVED'}), target_status='RELEASED',
+            actor=actor, reason=body.reason,
+            request_content={'release_id': str(release_id), 'reason': body.reason,
+                             'exception_reason': body.exception_reason},
+            summary=f'{row.version}: effective' + (' with exception' if body.exception_reason else ''),
+            extra_payload=extra,
+        )
+    except (TransitionError, AuthorizationError) as exc:
+        db.rollback()
+        raise HTTPException(getattr(exc, 'status_code', 403), str(exc)) from exc
+    return {'release_id': str(moved.id), 'status': moved.status, 'applied': applied}
