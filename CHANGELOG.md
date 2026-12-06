@@ -8,7 +8,7 @@
 - A malformed success body becomes `outcome_unknown`, never a confirmed transition.
 - `app/requests/[operation]/[target]` renders the chosen transition: only the fields it needs (an `on_behalf_of` for the receipt, an optional `exception_reason` for the effect), the exact request to review, an explicit confirmation, and a result that names the recorded status, the request ID and the original audit number.
 - Entry links sit on the change, test release, application release and authorization detail pages.
-- `scripts/check-browser-auth.cjs` now proves the proxy answers 405/503 with private headers when disabled.
+- `scripts/check-browser-auth.cjs` now proves the proxy answers 405/503 with private headers when disabled, and `REQUEST_CHAIN_SUBMISSION_MODE` is registered in the offline read-only preflight gate list, which a backend test keeps equal to the modes discovered in `frontend/lib`.
 
 
 ## Start the change chain — 2026-12-06
