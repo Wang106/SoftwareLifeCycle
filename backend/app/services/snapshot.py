@@ -8,7 +8,7 @@ from app.models.core import Artifact, ComponentDefinition, Release, ReleaseCompo
 from app.models.policy import ArtifactDistributionRule
 from app.models.snapshot import ReleaseSnapshot, SnapshotArtifact
 from app.models.snapshot_policy import SnapshotArtifactDistributionRule
-from app.services.audit import commit_with_audit
+from app.services.audit import AuditEventService, commit_with_audit
 from app.services.component_privacy import private_component_clause
 from app.services.command_retry import atomic_command, retry_result
 
@@ -22,11 +22,15 @@ class SnapshotService:
         release_id,
         actor_context: ActorContext | None = None,
         request_id=None,
+        *,
+        commit: bool = True,
     ):
+        # ``commit=False`` lets an assembling caller own the single transaction: the
+        # freeze is performed, audited and flushed, but the caller commits once.
         with atomic_command(db, SnapshotError):
-            return self._create(db, release_id, actor_context, request_id)
+            return self._create(db, release_id, actor_context, request_id, commit=commit)
 
-    def _create(self, db, release_id, actor_context, request_id):
+    def _create(self, db, release_id, actor_context, request_id, *, commit=True):
         actor = actor_context or ActorContext.legacy(None)
         # Freeze this release's current public artifacts. Software change
         # requests and DVP plans are not read, required, or created.
@@ -41,7 +45,8 @@ class SnapshotService:
         existing = retry_result(db, ReleaseSnapshot, request_id, "EVT-SN-",
                                 request_content, actor, SnapshotError)
         if existing is not None:
-            db.commit()
+            if commit:
+                db.commit()
             return existing
 
         # Never silently freeze an incomplete public subset. Private artifact
@@ -171,9 +176,7 @@ class SnapshotService:
                     )
                 )
 
-        commit_with_audit(
-            db,
-            lambda: {
+        event_fields = lambda: {
                 "event_no": f"EVT-SN-{snapshot.id.hex}",
                 "event_type": "SNAPSHOT",
                 "action": "FROZEN",
@@ -192,7 +195,11 @@ class SnapshotService:
                     "actor_source": actor.source,
                     "request": request_content if request_id is not None else None,
                 },
-            },
-        )
-        db.refresh(snapshot)
+            }
+        if commit:
+            commit_with_audit(db, event_fields)
+            db.refresh(snapshot)
+        else:
+            db.flush()
+            AuditEventService(db).record(**event_fields())
         return snapshot

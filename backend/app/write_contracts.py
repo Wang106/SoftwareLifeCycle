@@ -279,6 +279,16 @@ WRITE_CONTRACTS: dict[tuple[str, str], WriteContract] = {
         planned_roles=frozenset({"CONTRIBUTOR"}),
         known_gap="The draft lifecycle has no activation/supersession/revocation commands.",
     ),
+    ("POST", "/api/v1/releases/assembly"): WriteContract(
+        operation="Assemble a release from one inline manifest",
+        scope="new release, its components, artifacts, policies and first snapshot",
+        actor_source="DECLARED_REQUIRED",
+        audit="ATOMIC_APPEND",
+        idempotency="REQUEST_ID",
+        concurrency="ROW_LOCK",
+        planned_roles=frozenset({"SOFTWARE_MAINTAINER", "CONTRIBUTOR"}),
+        known_gap="Version uniqueness races on the release index rather than a lock; the loser receives 409 release_version_conflict.",
+    ),
     ("POST", "/api/v1/resources"): WriteContract(
         operation="Append external resource reference",
         scope="referenced lifecycle entity",
