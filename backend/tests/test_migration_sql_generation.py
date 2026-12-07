@@ -47,7 +47,7 @@ def test_real_generated_sql_has_wide_primary_key_and_all_revisions():
     assert 'deployment_actual_baselines%ROWTYPE' in statement
     assert '%%ROWTYPE' not in statement
     assert 'CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num)' in statement
-    assert statement.count('-- Running upgrade ') == 34
+    assert statement.count('-- Running upgrade ') == 35
     assert "'0031_optional_asr_associations'" in statement
     assert "'0030_private_upload_sessions'" in statement
     assert 'CREATE TABLE private_upload_sessions' in statement
