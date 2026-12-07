@@ -2,6 +2,7 @@ from app.api.private_uploads import router as private_upload_router
 from app.api.application_component_declaration import router as application_component_declaration_router
 from app.api.application_release_creation import router as application_release_creation_router
 from app.api.release_assembly import router as release_assembly_router
+from app.api.baselines import router as baselines_router
 from app.api.release_demo import router as release_demo_router
 from app.api.admin_principals import router as admin_principals_router
 from app.api.global_roles import router as global_roles_router
@@ -125,6 +126,7 @@ app.include_router(governance_catalog_router)
 app.include_router(revocations_router)
 app.include_router(intake_router)
 app.include_router(release_assembly_router)
+app.include_router(baselines_router)
 app.include_router(governance_reads_router)
 app.include_router(current_identity_router)
 app.include_router(browser_sessions_router)

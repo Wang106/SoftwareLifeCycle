@@ -2,12 +2,12 @@
 
 The snapshot only ever exists as "what this release froze", so it cannot be shared
 across releases. What this service removes is the extra trip: the manifest arrives
-with the creation request and the freeze happens in the same transaction, through
-the same validation the standalone freeze button uses.
+with the creation request — declared inline, or copied from a frozen baseline
+package — and the freeze happens in the same transaction, through the same
+validation the standalone freeze button uses.
 """
 import hashlib
 import json
-import unicodedata
 import uuid
 from typing import Literal
 
@@ -18,6 +18,9 @@ from sqlalchemy.exc import IntegrityError
 from app.actor import ActorContext, audit_actor_matches
 from app.core.config import settings
 from app.models.audit import AuditEvent
+from app.models.baseline import (
+    BaselinePackage, BaselinePackageItem, BaselinePackageRule, BaselinePackageUse,
+)
 from app.models.core import (
     ApplicationReleaseDetail,
     Artifact,
@@ -32,16 +35,13 @@ from app.models.core import (
 from app.models.policy import ArtifactDistributionRule
 from app.models.revocation import ReleaseChainRevocation
 from app.models.snapshot import ReleaseSnapshot, SnapshotArtifact
+from app.models.snapshot_policy import SnapshotArtifactDistributionRule
 from app.services.audit import AuditEventService
+from app.services.manifest_digest import manifest_digest, snapshot_entries
+from app.services.manifest_schema import ManifestItem, canonical
 from app.services.snapshot import SnapshotError, SnapshotService
 
 ASSEMBLY_EVENT = "EVT-RASM-"
-
-CLASSIFICATIONS = ("PUBLIC", "INTERNAL", "CONFIDENTIAL", "STRICTLY_CONFIDENTIAL")
-DISTRIBUTION_LEVELS = ("INTERNAL_ONLY", "CONTROLLED_EXTERNAL", "EXTERNAL")
-AI_POLICIES = ("DENY", "LOCAL_ONLY", "PRIVATE_AI", "EXTERNAL_AI_ALLOWED")
-RECIPIENT_TYPES = ("CUSTOMER", "SUPPLIER", "INTERNAL")
-DECISIONS = ("ALLOW", "APPROVAL_REQUIRED", "DENY")
 
 
 class AssemblyError(ValueError):
@@ -50,67 +50,8 @@ class AssemblyError(ValueError):
         self.status_code = status_code
 
 
-def _canonical(value: str, field: str, limit: int) -> str:
-    if value != value.strip() or not value:
-        raise ValueError(f"{field} must be canonical nonempty text")
-    if len(value) > limit:
-        raise ValueError(f"{field} is too long")
-    if any(unicodedata.category(char) in ("Cs", "Cc") for char in value):
-        raise ValueError(f"{field} contains an unsupported character")
-    return value
-
-
-class ManifestRule(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    recipient_type: Literal["CUSTOMER", "SUPPLIER", "INTERNAL"]
-    purpose: str = Field(strict=True, min_length=1, max_length=50)
-    decision: Literal["ALLOW", "APPROVAL_REQUIRED", "DENY"]
-    recipient_code: str | None = Field(default=None, strict=True, max_length=80)
-
-    @field_validator("purpose")
-    @classmethod
-    def canonical_purpose(cls, value):
-        return _canonical(value, "purpose", 50)
-
-    @field_validator("recipient_code")
-    @classmethod
-    def canonical_code(cls, value):
-        return None if value is None else _canonical(value, "recipient_code", 80)
-
-
-class ManifestItem(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    component_code: str = Field(strict=True, min_length=1, max_length=80)
-    component_version: str | None = Field(default=None, strict=True, max_length=100)
-    delta_type: Literal["ADDED"] = "ADDED"
-    filename: str = Field(strict=True, min_length=1, max_length=255)
-    artifact_type: str = Field(strict=True, min_length=1, max_length=80)
-    storage_reference: str = Field(strict=True, min_length=1, max_length=1000)
-    sha256: str | None = Field(default=None, strict=True, pattern=r"^[0-9a-f]{64}$")
-    controlled: bool = True
-    classification: Literal["PUBLIC", "INTERNAL", "CONFIDENTIAL", "STRICTLY_CONFIDENTIAL"]
-    distribution_level: Literal["INTERNAL_ONLY", "CONTROLLED_EXTERNAL", "EXTERNAL"]
-    ai_access_policy: Literal["DENY", "LOCAL_ONLY", "PRIVATE_AI", "EXTERNAL_AI_ALLOWED"]
-    file_size: int | None = Field(default=None, ge=0)
-    rules: list[ManifestRule] = Field(default_factory=list)
-
-    @field_validator("component_code", "filename", "artifact_type", "storage_reference")
-    @classmethod
-    def canonical_text(cls, value, info):
-        limits = {"component_code": 80, "filename": 255, "artifact_type": 80, "storage_reference": 1000}
-        return _canonical(value, info.field_name, limits[info.field_name])
-
-    @field_validator("component_version")
-    @classmethod
-    def canonical_version(cls, value):
-        return None if value is None else _canonical(value, "component_version", 100)
-
-    @model_validator(mode="after")
-    def coherent_item(self):
-        keys = {(rule.recipient_type, rule.purpose, rule.recipient_code) for rule in self.rules}
-        if len(keys) != len(self.rules):
-            raise ValueError("duplicate distribution rule")
-        return self
+def _fail(detail, status=409):
+    raise AssemblyError(detail, status)
 
 
 class AssemblyRelease(BaseModel):
@@ -122,11 +63,13 @@ class AssemblyRelease(BaseModel):
     software_id: uuid.UUID
     project_id: uuid.UUID | None = None
     standard_base_release_id: uuid.UUID | None = None
+    baseline_package_id: uuid.UUID | None = None
     actor_name: str = Field(strict=True, min_length=1, max_length=120)
     reason: str = Field(strict=True, min_length=1, max_length=4000)
-    items: list[ManifestItem] = Field(min_length=1, max_length=200)
+    items: list[ManifestItem] | None = Field(default=None, max_length=200)
 
-    @field_validator("request_id", "software_id", "project_id", "standard_base_release_id", mode="before")
+    @field_validator("request_id", "software_id", "project_id", "standard_base_release_id",
+                     "baseline_package_id", mode="before")
     @classmethod
     def canonical_uuid(cls, value):
         if value is None:
@@ -142,34 +85,29 @@ class AssemblyRelease(BaseModel):
     @classmethod
     def canonical_text(cls, value, info):
         limits = {"version": 100, "actor_name": 120, "reason": 4000}
-        return _canonical(value, info.field_name, limits[info.field_name])
+        return canonical(value, info.field_name, limits[info.field_name])
 
     @field_validator("release_notes")
     @classmethod
     def canonical_notes(cls, value):
         if value is None:
             return None
-        if strip_len(value, 4000) == 0:
-            raise ValueError("release_notes must not be blank")
-        return value
+        return canonical(value, "release_notes", 4000)
 
     @model_validator(mode="after")
     def coherent_scope(self):
         if self.release_type == "STANDARD":
             if self.project_id is not None or self.standard_base_release_id is not None:
                 raise ValueError("a standard release takes no project or base")
-        else:
-            if self.project_id is None:
-                raise ValueError("an application release requires a project")
+        elif self.project_id is None:
+            raise ValueError("an application release requires a project")
+        declared = self.items is not None
+        copied = self.baseline_package_id is not None
+        if declared == copied:
+            raise ValueError("declare items or name one baseline package, not both and not neither")
+        if declared and not self.items:
+            raise ValueError("a declared manifest is never empty")
         return self
-
-
-def strip_len(value: str, limit: int) -> int:
-    if value != value.strip():
-        raise ValueError("text must not have surrounding whitespace")
-    if len(value) > limit:
-        raise ValueError("text is too long")
-    return len(value)
 
 
 def manifest_fingerprint(command: AssemblyRelease) -> str:
@@ -177,10 +115,6 @@ def manifest_fingerprint(command: AssemblyRelease) -> str:
     return hashlib.sha256(
         json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
-
-
-def _fail(detail, status=409):
-    raise AssemblyError(detail, status)
 
 
 def _replay(db, event, command, actor, fingerprint):
@@ -247,6 +181,43 @@ def _scope(db, command):
     return software, project, customer, standard
 
 
+def _baseline(db, command):
+    """Load a frozen baseline as the manifest, refusing anything less."""
+    baseline = _locked(db, BaselinePackage, command.baseline_package_id)
+    if baseline is None:
+        _fail("baseline_not_found", 404)
+    if baseline.status == "RETIRED":
+        _fail("baseline_retired")
+    if baseline.status != "FROZEN" or not baseline.content_hash:
+        _fail("baseline_not_frozen")
+    if baseline.software_id != command.software_id:
+        _fail("baseline_software_mismatch")
+    rows = db.scalars(select(BaselinePackageItem)
+                      .where(BaselinePackageItem.baseline_id == baseline.id)
+                      .order_by(BaselinePackageItem.item_no)).all()
+    rules = db.scalars(select(BaselinePackageRule).where(
+        BaselinePackageRule.item_id.in_([row.id for row in rows]))).all() if rows else []
+    by_item = {}
+    for rule in rules:
+        by_item.setdefault(rule.item_id, []).append(rule)
+    items = [
+        ManifestItem(
+            component_code=row.component_code, component_version=row.component_version,
+            filename=row.filename, artifact_type=row.artifact_type,
+            storage_reference=row.storage_reference, sha256=row.sha256, controlled=row.controlled,
+            classification=row.classification, distribution_level=row.distribution_level,
+            ai_access_policy=row.ai_access_policy, file_size=row.file_size,
+            rules=[{"recipient_type": rule.recipient_type, "purpose": rule.purpose,
+                    "decision": rule.decision, "recipient_code": rule.recipient_code}
+                   for rule in by_item.get(row.id, [])],
+        )
+        for row in rows
+    ]
+    if not items:
+        _fail("baseline_not_frozen")
+    return baseline, items
+
+
 def _components(db, items):
     codes = sorted({item.component_code for item in items})
     versions = {}
@@ -264,6 +235,18 @@ def _components(db, items):
     return definitions, versions
 
 
+def _snapshot_manifest_hash(db, snapshot_id):
+    artifacts = db.scalars(select(SnapshotArtifact)
+                           .where(SnapshotArtifact.snapshot_id == snapshot_id)).all()
+    rules = db.scalars(select(SnapshotArtifactDistributionRule).where(
+        SnapshotArtifactDistributionRule.snapshot_artifact_id.in_(
+            [artifact.id for artifact in artifacts]))).all() if artifacts else []
+    by_artifact = {}
+    for rule in rules:
+        by_artifact.setdefault(rule.snapshot_artifact_id, []).append(rule)
+    return manifest_digest(snapshot_entries(artifacts, by_artifact))
+
+
 def assemble_release(db, *, command: AssemblyRelease, actor: ActorContext):
     if settings.read_only_mode:
         _fail("read_only_mode", 403)
@@ -278,14 +261,18 @@ def assemble_release(db, *, command: AssemblyRelease, actor: ActorContext):
         if db.get(Release, command.request_id) is not None:
             _fail("assembly_request_conflict")
 
-        for item in command.items:
+        software, project, customer, standard = _scope(db, command)
+        baseline = None
+        if command.baseline_package_id is not None:
+            baseline, items = _baseline(db, command)
+        else:
+            items = command.items
+        for item in items:
             if item.controlled and item.sha256 is None:
                 _fail(f"manifest_incomplete:{item.filename}", 422)
             if item.distribution_level != "INTERNAL_ONLY" and not item.rules:
                 _fail(f"manifest_incomplete:{item.filename}", 422)
-
-        software, project, customer, standard = _scope(db, command)
-        definitions, versions = _components(db, command.items)
+        definitions, versions = _components(db, items)
 
         row = Release(id=command.request_id, software_id=software.id,
                       customer_scope_id=customer.id if customer is not None else None,
@@ -296,10 +283,11 @@ def assemble_release(db, *, command: AssemblyRelease, actor: ActorContext):
         if command.release_type == "STANDARD":
             db.add(StandardReleaseDetail(release_id=row.id))
         else:
-            db.add(ApplicationReleaseDetail(release_id=row.id,
-                                            customer_id=customer.id if customer is not None else None,
-                                            project_id=project.id,
-                                            standard_base_release_id=standard.id if standard is not None else None))
+            db.add(ApplicationReleaseDetail(
+                release_id=row.id, customer_id=customer.id if customer is not None else None,
+                project_id=project.id,
+                standard_base_release_id=standard.id if standard is not None else None,
+                baseline_package_id=baseline.id if baseline is not None else None))
 
         component_rows = {}
         for code in sorted(definitions):
@@ -309,7 +297,7 @@ def assemble_release(db, *, command: AssemblyRelease, actor: ActorContext):
             db.flush()
             component_rows[code] = component
 
-        for item in command.items:
+        for item in items:
             artifact = Artifact(release_component_id=component_rows[item.component_code].id,
                                 artifact_type=item.artifact_type, filename=item.filename,
                                 storage_reference=item.storage_reference, file_size=item.file_size,
@@ -331,6 +319,15 @@ def assemble_release(db, *, command: AssemblyRelease, actor: ActorContext):
         except SnapshotError as exc:
             _fail(f"snapshot_rejected:{exc}", 422)
 
+        manifest_hash = _snapshot_manifest_hash(db, snapshot.id)
+        if baseline is not None:
+            if manifest_hash != baseline.content_hash:
+                _fail("baseline_content_diverged")
+            db.add(BaselinePackageUse(baseline_id=baseline.id, release_id=row.id,
+                                      snapshot_id=snapshot.id,
+                                      baseline_content_hash=baseline.content_hash,
+                                      snapshot_manifest_hash=manifest_hash))
+
         artifact_count = db.scalar(select(func.count()).select_from(SnapshotArtifact)
                                    .where(SnapshotArtifact.snapshot_id == snapshot.id))
         receipt = {
@@ -338,6 +335,10 @@ def assemble_release(db, *, command: AssemblyRelease, actor: ActorContext):
             "release_type": row.release_type, "version": row.version, "status": row.status,
             "snapshot_id": str(snapshot.id), "snapshot_no": snapshot.snapshot_no,
             "content_hash": snapshot.content_hash, "artifact_count": artifact_count,
+            "manifest_source": "BASELINE" if baseline is not None else "INLINE",
+            "baseline_no": baseline.baseline_no if baseline is not None else None,
+            "baseline_content_hash": baseline.content_hash if baseline is not None else None,
+            "manifest_hash": manifest_hash,
             "audit_event_no": ASSEMBLY_EVENT + command.request_id.hex, "created": True,
         }
         context = {
@@ -345,11 +346,11 @@ def assemble_release(db, *, command: AssemblyRelease, actor: ActorContext):
             "project_id": str(project.id) if project is not None else None,
             "customer_id": str(customer.id) if customer is not None else None,
             "standard_base_release_id": str(standard.id) if standard is not None else None,
+            "baseline_package_id": str(baseline.id) if baseline is not None else None,
         }
         AuditEventService(db).record(
             event_no=receipt["audit_event_no"], event_type="RELEASE_ASSEMBLED", action="ASSEMBLED",
-            entity_type="RELEASE", entity_id=row.id, entity_ref=str(row.id),
-            detail=command.reason,
+            entity_type="RELEASE", entity_id=row.id, entity_ref=str(row.id), detail=command.reason,
             summary=f"{row.release_type} {row.version}: {artifact_count} artifacts frozen"[:240],
             payload={"version": 1, "request": command.model_dump(mode="json"), "context": context,
                      "receipt": receipt, "actor_source": actor.source,

@@ -57,7 +57,8 @@ POST /api/v1/releases/assembly
 ```
 
 `STANDARD` takes `software_id` only; `APPLICATION` additionally takes `project_id`
-and optionally a `standard_base_release_id`. Every association is verified against
+and optionally a `standard_base_release_id`. Instead of `items` you may name one
+`baseline_package_id`; declaring both or neither is rejected. Every association is verified against
 the database at write time, so there is no client-side context digest to trust or
 falsify.
 

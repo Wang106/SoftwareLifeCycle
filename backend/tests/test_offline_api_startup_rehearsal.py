@@ -429,7 +429,7 @@ class HostTests(unittest.TestCase):
 
     def test_probe_constants_match_current_application_contract(self):
         self.assertIn('APP_VERSION = "0.18.50"', (ROOT / 'backend/app/main.py').read_text())
-        self.assertIn('required_db_revision: str = "0034_project_admin"',
+        self.assertIn('required_db_revision: str = "0035_baseline_package"',
                       (ROOT / 'backend/app/core/config.py').read_text())
         self.assertNotIn('alembic', ' '.join(rehearsal.UVICORN_ARGS))
         self.assertNotIn('entrypoint.sh', ' '.join(rehearsal.UVICORN_ARGS))

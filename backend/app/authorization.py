@@ -211,6 +211,12 @@ def authorize_assembly(
                            project_roles=frozenset({"CONTRIBUTOR"}))
 
 
+def authorize_baseline_write(request: Request | None, db: Session, software_id: uuid.UUID) -> None:
+    """Baseline templates belong to one software product; its maintainer owns them."""
+    _require_any_scope(request, db, software_ids=[software_id],
+                       software_roles=frozenset({"SOFTWARE_MAINTAINER"}))
+
+
 def authorize_project(
     request: Request | None,
     db: Session,
