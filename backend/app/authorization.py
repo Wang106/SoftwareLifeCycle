@@ -195,6 +195,22 @@ def authorize_project_creation(request: Request | None, db: Session, customer_id
     raise AuthorizationError("insufficient_scope")
 
 
+def authorize_assembly(
+    request: Request | None,
+    db: Session,
+    software_id: uuid.UUID,
+    project_id: uuid.UUID | None,
+) -> None:
+    """Assembling a release needs the maintainer of that software and, when the
+    release is project-scoped, the contributor of that project. Two different
+    duties, so two checks: the software one is enforced first."""
+    _require_any_scope(request, db, software_ids=[software_id],
+                       software_roles=frozenset({"SOFTWARE_MAINTAINER"}))
+    if project_id is not None:
+        _require_any_scope(request, db, project_ids=[project_id],
+                           project_roles=frozenset({"CONTRIBUTOR"}))
+
+
 def authorize_project(
     request: Request | None,
     db: Session,

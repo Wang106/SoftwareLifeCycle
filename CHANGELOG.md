@@ -1,5 +1,15 @@
 # Changelog
 
+## One manifest, one transaction, one snapshot — 2026-12-07
+
+- `POST /api/v1/releases/assembly` creates a release and freezes its first snapshot from one inline manifest. The manifest arrives with the creation request instead of after it, so "create" and "freeze" cannot diverge.
+- The freeze is not a second implementation: `SnapshotService` gained a `commit=False` mode, and the assembler calls the same validation (private components, empty manifests, controlled items without SHA-256, external items without a distribution rule) inside its own transaction.
+- Two duties, both checked: `SOFTWARE_MAINTAINER` on the software and, for a project-scoped release, `CONTRIBUTOR` on the project. The freed-up role question from the earlier design is settled conservatively.
+- A `STANDARD` release can finally be created through the API; until now standard releases and their artifacts only came from seed data.
+- Replay is receipt-bound: the same `request_id` returns the stored snapshot number and content hash only when the manifest, the associations and the actor still match. Everything else is `assembly_request_conflict`.
+- The snapshot still belongs to exactly one release, so one release cannot cite another's frozen manifest; a reusable template is the next step, not this one.
+- Write contracts move to thirty. No migration: the four baseline-package tables are deliberately deferred.
+
 ## Organization intake, and the two roles that had no endpoint — 2026-12-06
 
 - `PROJECT_ADMIN` becomes a project membership role (migration `0034_project_admin`, check constraint replaced, not widened). Project administration is its own job: it creates customers and projects and grants nothing inside a request chain.
