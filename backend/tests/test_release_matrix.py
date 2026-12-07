@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 
 from app.api.release_matrix import release_matrix
+from app.models.baseline import BaselinePackage
 from app.models.core import ApplicationReleaseDetail, Customer, Project, Release, SoftwareProduct, Supplier
 from app.models.snapshot import ReleaseSnapshot
 
@@ -14,7 +15,8 @@ from app.models.snapshot import ReleaseSnapshot
 @pytest.fixture
 def matrix_db():
     metadata = MetaData()
-    for model in (Supplier, Customer, Project, SoftwareProduct, Release, ApplicationReleaseDetail, ReleaseSnapshot):
+    for model in (Supplier, Customer, Project, SoftwareProduct, Release, BaselinePackage,
+              ApplicationReleaseDetail, ReleaseSnapshot):
         table = model.__table__.to_metadata(metadata)
         for column in table.columns:
             if isinstance(column.type, JSONB):

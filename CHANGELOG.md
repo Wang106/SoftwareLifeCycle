@@ -1,5 +1,14 @@
 # Changelog
 
+## Reusable baseline packages, still one snapshot per release — 2026-12-07
+
+- `baseline_packages` (+ `_items`, `_rules`, `_uses`, migration `0035_baseline_package`) store manifest values, never artifact references: a baseline cannot be changed by editing an artifact, and a release can never cite another release's frozen snapshot.
+- `POST /api/v1/baselines` drafts a template either by declaring items or by copying the latest frozen manifest of a standard release. `freeze` fixes its digest, `retire` withdraws it; both are `SOFTWARE_MAINTAINER` writes.
+- `POST /api/v1/releases/assembly` accepts `baseline_package_id` instead of `items[]`. Draft, retired, foreign-software and diverged baselines are refused by name; a diverged baseline means the declared values no longer match what the release froze.
+- A successful copy writes one `baseline_package_uses` row with both hashes — the baseline's template digest and the snapshot's manifest digest — which is the only evidence that the copy was faithful.
+- `application_release_details` gains a nullable `baseline_package_id`; existing rows are untouched.
+- Write contracts move to thirty-three. The migration head moves to `0035_baseline_package`, and every revision constant, offline manifest example, readiness SQL and migration count follows it.
+
 ## One manifest, one transaction, one snapshot — 2026-12-07
 
 - `POST /api/v1/releases/assembly` creates a release and freezes its first snapshot from one inline manifest. The manifest arrives with the creation request instead of after it, so "create" and "freeze" cannot diverge.

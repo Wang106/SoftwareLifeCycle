@@ -78,6 +78,7 @@ class ApplicationReleaseDetail(Base):
     project_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("projects.id"))
     standard_base_release_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("releases.id"))
     previous_application_release_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("releases.id"))
+    baseline_package_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("baseline_packages.id"))
 
 class ComponentDefinition(Base):
     __tablename__ = "component_definitions"
