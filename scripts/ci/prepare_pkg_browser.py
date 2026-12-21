@@ -16,16 +16,16 @@ import subprocess
 import sys
 import urllib.request
 
-# Pinned official stable PKG, hash and embedded version read on 2026-12-02.
-# PackageInfo and Distribution declare CFBundleShortVersionString 158.0.8127.108
+# Pinned official stable PKG, hash and embedded version read on 2026-12-21.
+# PackageInfo and Distribution declare CFBundleShortVersionString 159.0.8154.113
 # and identifier com.google.Chrome. macOS pkgutil, codesign and the binary
 # version check below stay mandatory; this pin does not skip them.
-VERSION = '158.0.8127.108'
+VERSION = '159.0.8154.113'
 URL = ('https://dl.google.com/chrome/mac/stable/'
        'accept_tos%3Dhttps%253A%252F%252Fwww.google.com%252Fintl%252Fen_ph%252Fchrome%252Fterms%252F'
        '%26_and_accept_tos%3Dhttps%253A%252F%252Fpolicies.google.com%252Fterms/googlechrome.pkg')
-SHA256 = 'f27378f8b534d6b6e0b7e742fae789ff007e829530f4f7dc2cdd20353fe85748'
-PACKAGE_BYTES = 279209613
+SHA256 = '6884f1f65cb8d4514f8855bd97d2e4ba1b2745f294e2cbb4c6323f1a94ff55d5'
+PACKAGE_BYTES = 280617040
 BUNDLE_PARTS = ('expanded', 'GoogleChrome.pkg', 'Payload', 'Google Chrome.app')
 IDENTIFIER = 'com.google.Chrome'
 REQUIREMENT = ('anchor apple generic and identifier "com.google.Chrome" '
