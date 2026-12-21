@@ -1,5 +1,14 @@
 # Changelog
 
+## Baselines and release assembly in the browser — 2026-12-21
+
+- `app/release-assembly` and `app/baselines` (catalog, `new`, `[baselineNo]`) give the two backend features their first entry points: assemble a release from an inline manifest or a frozen baseline package, draft a baseline from declared items or from a standard release, then freeze or retire it from the detail page.
+- `lib/release-assembly-command.ts` is one frozen table for the four writes — path, role, exact body keys and the closed manifest item shape (canonical text, lowercase sha256, known classification, distribution and AI policy, unique rules). The form, the proxy and the executor read the same table, and a manifest outside the shape is rejected whole as `invalid_manifest` before anything is sent.
+- `/auth/release-assembly` is the default-off proxy with its own exact triple (`ASSEMBLY_SUBMISSION_MODE`, `ASSEMBLY_APPROVED_API_BASE_URL`, `ASSEMBLY_APPROVED_APP_ORIGIN`), a 128 KiB bound for a 200-item manifest, and the same private, no-store responses as every other write route. Read-only sessions are refused before any backend POST.
+- Backend refusals keep their own names (`baseline_not_frozen`, `baseline_retired`, `baseline_content_diverged`, `manifest_incomplete:<file>`, `snapshot_rejected:<reason>`, `component_not_found:<code>`, …) instead of flattening into a generic conflict; a malformed success body is `outcome_unknown`, never a confirmed creation.
+- `GET /api/v1/baselines` and `GET /api/v1/baselines/{baseline_no}` now include `baseline_id`, so the detail page can link straight to a prefilled assembly form.
+- The production Worker enables the new triple in both `wrangler.jsonc` files (previews stay read-only); the offline preflight gate list, `check-browser-auth.cjs` and the creation center follow. No migration, no write-contract change.
+
 ## Reusable baseline packages, still one snapshot per release — 2026-12-07
 
 - `baseline_packages` (+ `_items`, `_rules`, `_uses`, migration `0035_baseline_package`) store manifest values, never artifact references: a baseline cannot be changed by editing an artifact, and a release can never cite another release's frozen snapshot.

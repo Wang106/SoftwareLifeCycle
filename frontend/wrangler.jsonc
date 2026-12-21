@@ -14,7 +14,10 @@
     "REQUEST_CHAIN_APPROVED_APP_ORIGIN": "https://softwarelifecycle.whf969.com",
     "INTAKE_SUBMISSION_MODE": "enabled",
     "INTAKE_APPROVED_API_BASE_URL": "https://softwarelifecycle-api-test-bdce.onrender.com",
-    "INTAKE_APPROVED_APP_ORIGIN": "https://softwarelifecycle.whf969.com"
+    "INTAKE_APPROVED_APP_ORIGIN": "https://softwarelifecycle.whf969.com",
+    "ASSEMBLY_SUBMISSION_MODE": "enabled",
+    "ASSEMBLY_APPROVED_API_BASE_URL": "https://softwarelifecycle-api-test-bdce.onrender.com",
+    "ASSEMBLY_APPROVED_APP_ORIGIN": "https://softwarelifecycle.whf969.com"
   },
   "routes": [
     {

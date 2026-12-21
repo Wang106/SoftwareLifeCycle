@@ -25,6 +25,7 @@ async function main() {
    GOVERNANCE_COMMAND_SUBMISSION_MODE:'disabled',GOVERNANCE_COMMAND_APPROVED_API_BASE_URL:'',GOVERNANCE_COMMAND_APPROVED_APP_ORIGIN:'',
    INTAKE_SUBMISSION_MODE:'disabled',INTAKE_APPROVED_API_BASE_URL:'',INTAKE_APPROVED_APP_ORIGIN:'',
    REQUEST_CHAIN_SUBMISSION_MODE:'disabled',REQUEST_CHAIN_APPROVED_API_BASE_URL:'',REQUEST_CHAIN_APPROVED_APP_ORIGIN:'',
+   ASSEMBLY_SUBMISSION_MODE:'disabled',ASSEMBLY_APPROVED_API_BASE_URL:'',ASSEMBLY_APPROVED_APP_ORIGIN:'',
    RELEASE_CHAIN_REVOCATION_SUBMISSION_MODE:'disabled',RELEASE_CHAIN_REVOCATION_APPROVED_API_BASE_URL:'',RELEASE_CHAIN_REVOCATION_APPROVED_APP_ORIGIN:'',
    APPLICATION_COMPONENT_DECLARATION_MODE:'disabled',APPLICATION_COMPONENT_DECLARATION_APPROVED_API_BASE_URL:'',APPLICATION_COMPONENT_DECLARATION_APPROVED_APP_ORIGIN:'',
    APPLICATION_RELEASE_CREATION_MODE:'disabled',APPLICATION_RELEASE_CREATION_APPROVED_API_BASE_URL:'',APPLICATION_RELEASE_CREATION_APPROVED_APP_ORIGIN:'',
@@ -156,6 +157,31 @@ async function main() {
    assert.ok(response.headers.get('vary').includes('Cookie'));assert.equal(response.headers.get('location'),null);
    assert.deepEqual(await response.json(),{error});
    console.log(`Next production intake route ${method} /auth/intake: ${status}, private/no-store`);
+  }
+  // Release assembly and baseline writes are default-off like every other write route.
+  for(const [method,status,error] of [['GET',405,'method_not_allowed'],['POST',503,'assembly_disabled']]){
+   const response=await fetch(base+'/auth/release-assembly',{method,headers:{Origin:base},redirect:'manual'});
+   assert.equal(response.status,status);assert.equal(response.headers.get('cache-control'),'private, no-store');
+   assert.ok(response.headers.get('vary').includes('Cookie'));assert.equal(response.headers.get('location'),null);
+   assert.deepEqual(await response.json(),{error});
+   console.log(`Next production assembly route ${method} /auth/release-assembly: ${status}, private/no-store`);
+  }
+  for(const [route,title,disabled] of [
+   ['/release-assembly','Release assembly','Assembly and baseline writes are not available in this environment.'],
+   ['/baselines','Baseline packages','A baseline is a reusable manifest template. Each release that copies it still freezes its own snapshot.'],
+   ['/baselines/new','Baseline packages','One baseline draft. The API decides whether the signed-in person may write it.'],
+  ]){
+   const response=await fetch(base+route,{headers:{Cookie:'slc_language=en'},redirect:'manual'});
+   assert.equal(response.status,200);assert.ok(response.headers.get('cache-control').includes('no-store'));
+   const html=await response.text();assert.ok(html.includes(title),route);
+   if(route==='/baselines')assert.ok(html.includes('Baseline catalog unavailable'));
+   else{
+    assert.ok(html.includes(disabled),route);
+    assert.ok(!html.includes('Send confirmed request'),route);
+    assert.ok(html.includes('name="actor_name"'),route);
+    assert.ok(!html.includes('<input type="checkbox" checked=""'),route);
+   }
+   console.log(`Assembly SSR ${route}: 200, no-store, write gate closed and no send`);
   }
   for(const route of ['application-component-context','application-component-create','application-component-receipt']){
    for(const [method,status,error] of [['GET',405,'method_not_allowed'],['POST',503,'application_component_declaration_disabled']]){

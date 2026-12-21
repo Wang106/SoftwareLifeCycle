@@ -4,6 +4,8 @@ import { Localized } from '../../components/localized';
 const forms = [
   { title: 'Freeze Snapshot', description: 'Freeze a release snapshot directly. A software change request and a DVP plan are not required.', href: '/commands?operation=snapshot' },
   { title: 'Application Release', description: 'Prepare an empty application release draft. Project and standard release are optional.', href: '/releases/application/new' },
+  { title: 'Release Assembly', description: 'Create a standard or application release and freeze its first snapshot in one transaction, from an inline manifest or a frozen baseline package.', href: '/release-assembly' },
+  { title: 'Baseline Package', description: 'Draft a reusable manifest template, then freeze it so releases can copy it.', href: '/baselines/new' },
   { title: 'Prepare controlled request', description: 'Choose from fourteen existing lifecycle request forms.', href: '/commands' },
   { title: 'Test Release', description: 'Prepare a test release draft from an exact frozen snapshot.', href: '/commands?operation=test-release' },
   { title: 'Delivery Packages', description: 'Prepare a recipient-specific delivery package revision.', href: '/commands?operation=delivery' },

@@ -1387,3 +1387,45 @@ export async function executeIntakeCommand(config:SessionConfig,cookie:string|un
   const receipt=projectIntakeReceipt(result.value,command);
   return receipt?{status:200,value:receipt}:{status:502,value:{error:'outcome_unknown'}};
 }
+
+/** The backend refusals that stay themselves instead of flattening into a generic conflict. */
+const ASSEMBLY_REFUSALS:Record<number,readonly string[]>={403:['read_only_mode'],
+  404:['software_not_found','project_not_found','baseline_not_found','standard_release_not_found','component_not_found:'],
+  409:['software_inactive','release_scope_conflict','standard_base_conflict','release_version_conflict',
+    'assembly_request_conflict','duplicate_distribution_rule','duplicate_manifest_item',
+    'baseline_not_frozen','baseline_retired','baseline_already_frozen','baseline_already_retired',
+    'baseline_software_mismatch','baseline_content_diverged','baseline_request_conflict',
+    'standard_release_not_frozen','standard_release_mismatch'],
+  422:['invalid_assembly_request','duplicate_component_version','manifest_incomplete:','snapshot_rejected:']};
+
+function assemblyRefusal(status:number,detail:unknown):string|null {
+  if (typeof detail!=='string'||detail.length>300)return null;
+  for(const code of ASSEMBLY_REFUSALS[status]??[]){
+    if(code.endsWith(':')?detail.startsWith(code)&&/[^\s]/.test(detail.slice(code.length)):detail===code)return detail;
+  }
+  return null;
+}
+
+/** Release assembly and the three baseline writes; the operation is allowlisted, the body exact. */
+export async function executeAssemblyCommand(config:SessionConfig,cookie:string|undefined,
+  input:unknown,fetcher:typeof fetch=fetch):Promise<{status:number;value:unknown}> {
+  const {parseAssemblyCommand,assemblyPath,projectAssemblyReceipt}=await import('./release-assembly-command');
+  const command=parseAssemblyCommand(input);
+  if(!command)return {status:400,value:{error:'invalid_request'}};
+  const identity=await resolveSession(config,cookie,fetcher);
+  if(!identity)return {status:401,value:{error:'session_required'}};
+  if(identity.read_only_mode)return {status:403,value:{error:'read_only_mode'}};
+  const envelope=await openCookie(config,SESSION_COOKIE,cookie) as Envelope;
+  const result=await privateRequest(config,assemblyPath(command),envelope.token,fetcher,
+    {method:'POST',body:JSON.stringify(command.body)},envelope.sid);
+  if(!result)return {status:502,value:{error:'outcome_unknown'}};
+  if(result.status!==200&&result.status!==201){
+    const detail=result.value&&typeof result.value==='object'?(result.value as Record<string,unknown>).detail:null;
+    const refusal=assemblyRefusal(result.status,detail);
+    if(refusal)return {status:result.status,value:{error:refusal}};
+    const denied:Record<number,string>={401:'session_required',403:'forbidden',404:'not_found',409:'conflict',422:'invalid_request'};
+    return denied[result.status]?{status:result.status,value:{error:denied[result.status]}}:{status:502,value:{error:'outcome_unknown'}};
+  }
+  const receipt=projectAssemblyReceipt(result.value,command);
+  return receipt?{status:200,value:receipt}:{status:502,value:{error:'outcome_unknown'}};
+}

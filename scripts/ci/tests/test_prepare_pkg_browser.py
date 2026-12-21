@@ -96,10 +96,10 @@ class PackageContract(unittest.TestCase):
         return opener
 
     def test_fixed_source_pin_and_bundle_identity(self):
-        self.assertEqual(guard.VERSION, '158.0.8127.108')
+        self.assertEqual(guard.VERSION, '159.0.8154.113')
         self.assertEqual(guard.SHA256,
-                         'f27378f8b534d6b6e0b7e742fae789ff007e829530f4f7dc2cdd20353fe85748')
-        self.assertEqual(guard.PACKAGE_BYTES, 279209613)
+                         '6884f1f65cb8d4514f8855bd97d2e4ba1b2745f294e2cbb4c6323f1a94ff55d5')
+        self.assertEqual(guard.PACKAGE_BYTES, 280617040)
         self.assertEqual(guard.IDENTIFIER, 'com.google.Chrome')
         self.assertEqual(guard.BUNDLE_PARTS,
                          ('expanded', 'GoogleChrome.pkg', 'Payload', 'Google Chrome.app'))
