@@ -26,6 +26,8 @@ const available = [
   ['Delivery Packages', '/commands?operation=delivery'],
   ['Production Authorizations', '/commands?operation=authorization'],
   ['Application Release', '/releases/application/new'],
+  ['Release Assembly', '/release-assembly'],
+  ['Baseline Package', '/baselines/new'],
 ];
 const unavailable = [
   ['Software Change Request', '/changes'], ['Issue', '/issues'],
@@ -80,7 +82,7 @@ for (const locale of ['en', 'zh']) {
       : '从创建 → 应用发布开始。组件声明成功后，仅在已启用上传且获准的已登录环境中另行确认私有文件上传。资源引用不会上传或存储文件。';
     assert.ok(html.includes(guidance));
     assert.doesNotMatch(html, /File upload is not implemented|文件上传尚未实现/);
-    assert.equal((html.match(/class="createcard"/g) || []).length, 6);
+    assert.equal((html.match(/class="createcard"/g) || []).length, 8);
     assert.doesNotMatch(html, /<form\b|type="file"|<button[^>]*type="submit"|href="[^"]*(?:upload|components\/new)/);
   });
 }

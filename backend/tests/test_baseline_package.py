@@ -295,3 +295,18 @@ def test_a_retired_baseline_cannot_assemble(baseline_db):
             assembly_body(baseline_package_id=uuid.UUID(created["baseline_id"])),
             actor_request(db, ids, "admin"), Response(), db)
     assert str(error.value.detail) == "baseline_retired"
+
+
+def test_the_catalog_and_the_detail_expose_the_baseline_id_the_browser_needs(baseline_db):
+    db, ids = baseline_db
+    created = draft(db, ids)
+    frozen = freeze(db, ids, created["baseline_no"])
+    listed = baselines.list_baselines(software_id=None, status=None, limit=50, db=db)
+    assert [row["baseline_id"] for row in listed["items"]] == [created["baseline_id"]]
+    assert listed["items"][0]["baseline_no"] == created["baseline_no"]
+    assert listed["items"][0]["content_hash"] == frozen["content_hash"]
+    detail = baselines.show(created["baseline_no"], db=db)
+    assert detail["baseline_id"] == created["baseline_id"]
+    assert detail["baseline_no"] == created["baseline_no"]
+    assert detail["content_hash"] == frozen["content_hash"]
+    assert [entry["component_code"] for entry in detail["items"]] == ["BMS"]

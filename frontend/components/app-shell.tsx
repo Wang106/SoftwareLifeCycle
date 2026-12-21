@@ -112,6 +112,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link allowBackground highlightCurrent href="/resources"><Localized>{"Resources"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/activity"><Localized>{"Activity"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/intake"><Localized>{"Organization Intake"}</Localized></Link>
+        <Link allowBackground highlightCurrent href="/baselines"><Localized>{"Baselines"}</Localized></Link>
       </nav>
       <div className="sidefoot"><Localized>{"V1 · Local First"}</Localized></div>
     </aside>

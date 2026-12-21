@@ -335,7 +335,7 @@ def retire_baseline(db, *, baseline_no, command: BaselineTransition, actor: Acto
 
 def describe(baseline, items):
     return {
-        "baseline_no": baseline.baseline_no, "name": baseline.name,
+        "baseline_id": str(baseline.id), "baseline_no": baseline.baseline_no, "name": baseline.name,
         "software_id": str(baseline.software_id), "status": baseline.status,
         "content_hash": baseline.content_hash, "item_count": items,
         "source_standard_release_id": str(baseline.source_standard_release_id)
