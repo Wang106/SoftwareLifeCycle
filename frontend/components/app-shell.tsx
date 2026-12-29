@@ -104,19 +104,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         <small><Localized>{"SOFTWARE DISTRIBUTION"}</Localized></small>
         <Link allowBackground highlightCurrent href="/distribution/deliveries"><Localized>{"Distribution"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/distribution/authorizations"><Localized>{"Authorizations"}</Localized></Link>
-        {/* Keep only the active history list available on legacy deep links. */}
-        {(pathname === '/manufacturing/sites' || pathname?.startsWith('/manufacturing/sites/')) && (
+        <Localized>{(pathname === '/manufacturing/sites' || pathname?.startsWith('/manufacturing/sites/')) && (
           <Link allowBackground highlightCurrent href="/manufacturing/sites"><Localized>{"Manufacturing Sites"}</Localized></Link>
-        )}
-        {(pathname === '/deployments' || pathname?.startsWith('/deployments/')) && (
+        )}</Localized>
+        <Localized>{(pathname === '/deployments' || pathname?.startsWith('/deployments/')) && (
           <Link allowBackground highlightCurrent href="/deployments"><Localized>{"Deployments"}</Localized></Link>
-        )}
-        {(pathname === '/production/changeovers' || pathname?.startsWith('/production/changeovers/')) && (
+        )}</Localized>
+        <Localized>{(pathname === '/production/changeovers' || pathname?.startsWith('/production/changeovers/')) && (
           <Link allowBackground highlightCurrent href="/production/changeovers"><Localized>{"Software Changeovers"}</Localized></Link>
-        )}
-        {(pathname === '/production/batches' || pathname?.startsWith('/production/batches/')) && (
+        )}</Localized>
+        <Localized>{(pathname === '/production/batches' || pathname?.startsWith('/production/batches/')) && (
           <Link allowBackground highlightCurrent href="/production/batches"><Localized>{"Production Batches"}</Localized></Link>
-        )}
+        )}</Localized>
         <small><Localized>{"GOVERNANCE"}</Localized></small>
         <Link allowBackground highlightCurrent href="/approvals"><Localized>{"Approvals"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/release-decisions"><Localized>{"Release Decisions"}</Localized></Link>
