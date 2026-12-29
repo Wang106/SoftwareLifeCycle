@@ -34,3 +34,13 @@ test('the shared drawer keeps unique active links and omits manufacturing histor
   assert.doesNotMatch(nav, /href="\/(manufacturing|deployments|production)(\/|")/);
   assert.doesNotMatch(nav, /DELIVERY & PRODUCTION/);
 });
+
+test('historical deep links expose only their own list with segment-safe matching', () => {
+  assert.ok(nav.includes('<CurrentHistoryLink pathname={pathname} />'));
+  const history = shell.slice(shell.indexOf('function CurrentHistoryLink'), shell.indexOf('export function AppShell'));
+  for (const url of ['/production/batches', '/production/changeovers', '/deployments', '/manufacturing/sites']) {
+    const condition = "pathname === '" + url + "' || pathname?.startsWith('" + url + "/')";
+    assert.ok(history.includes('if (' + condition + ') {\n    return <Link allowBackground highlightCurrent href="' + url + '"'));
+  }
+  assert.ok(history.includes('return null;'));
+});
