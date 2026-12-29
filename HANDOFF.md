@@ -7631,3 +7631,9 @@ Prior run43713722202 retained no media and cannot authorize or validate a new ru
 Fresh real build permission and all cost/content/remote-size/7day prerequisites
 remain separate. See docs/offline-media-build-measure.md. Business36/44=82%,
 increment0; modules100/100demo/100demo/100/89/60/17; plans100/100/20/33/40/40/0.
+
+## B01 navigation checkpoint — 2026-12-30
+
+Base ee50e6669b2f2628ff58fa33f57c2fcfa54d6053, feature/v2-b01-navigation, implementation and tests through 06db6091e9bf62799cbf23f0bc90f56c8898aebf. The shared desktop and drawer navigation now groups standard releases, application releases and matrix under Software Platform. Issue Management is a peer. Distribution and authorizations stay visible. Manufacturing sites, deployment, changeover and batch links leave the primary menu only. No route, authorization, database, deployment or progress changes.
+
+Local node --test tests/v2-navigation.test.cjs passed 2 source checks. Full CI and merge evidence belong to the associated PR. No provider deployment or viewport acceptance claimed. Next verify drawer, selected links, language switching and historical deep links at A07 widths. Retain independent B02 schema review and all previous operational restrictions.
