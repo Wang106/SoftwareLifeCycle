@@ -1,3 +1,9 @@
+## B01 navigation checkpoint — 2026-12-30
+
+Base ee50e6669b2f2628ff58fa33f57c2fcfa54d6053, feature/v2-b01-navigation, implementation and tests through 06db6091e9bf62799cbf23f0bc90f56c8898aebf. The shared desktop and drawer navigation now groups standard releases, application releases and matrix under Software Platform. Issue Management is a peer. Distribution and authorizations stay visible. Manufacturing sites, deployment, changeover and batch links leave the primary menu only. No route, authorization, database, deployment or progress changes.
+
+Local node --test tests/v2-navigation.test.cjs passed 2 source checks. Full CI and merge evidence belong to the associated PR. No provider deployment or viewport acceptance claimed. Next verify drawer, selected links, language switching and historical deep links at A07 widths. Retain independent B02 schema review and all previous operational restrictions.
+
 ## Current checkpoint — 2026-12-05: optional application-release associations
 
 Draft creation accepts a project, a standard release, both, or neither. Dropdowns include 不选择 and use public catalogs. Schema `0031_optional_asr_associations` stores missing links as null; head is now `0033_authorization_receipt`. Overall remains 36/44=82%, business delta 0; modules 100/100 demo/100 demo/100/89/60/17; plans 100/100/20/33/40/40/0. No deployment is claimed.
