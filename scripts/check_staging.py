@@ -12,7 +12,7 @@ def check(base: str) -> None:
                  "/api/v1/issues/310/impact", "/api/v1/activity"):
         with urlopen(origin + path, timeout=10) as response:
             payload = json.load(response)
-        if path == "/health/ready" and (payload.get("status") != "ready" or payload.get("database_revision") != "0035_baseline_package"):
+        if path == "/health/ready" and (payload.get("status") != "ready" or payload.get("database_revision") != "0036_bms_project_scope"):
             raise RuntimeError(f"API or migration not ready: {payload}")
         print(f"OK {path}")
 
