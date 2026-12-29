@@ -154,6 +154,52 @@ function harness() {
   };
 }
 
+const workspaceRoutes = [
+  "/",
+  "/changes",
+  "/testing/dvp",
+  "/testing/releases",
+  "/releases/standard",
+  "/releases/application",
+  "/releases/matrix",
+  "/issues",
+  "/suppliers",
+  "/customers",
+  "/projects",
+  "/distribution/deliveries",
+  "/distribution/authorizations",
+  "/approvals",
+  "/release-decisions",
+  "/resources",
+  "/activity",
+  "/intake",
+  "/baselines"
+];
+function visibleRoutes(h) {
+  const nav = h.nodes().find(node => node.props?.className === 'nav');
+  return Array.from(h.nodes(nav), node => node.props?.href).filter(href => typeof href === 'string');
+}
+
+test('history deep links add only the current list on desktop and mobile', () => {
+  for (const narrow of [false, true]) {
+    const h = harness();
+    h.flush();
+    h.setMedia(narrow);
+    h.draw();
+    if (narrow) h.open();
+    for (const url of ["/manufacturing/sites","/deployments","/production/changeovers","/production/batches"]) {
+      for (const path of [url, url + '/record/history']) {
+        h.setPath(path);
+        h.draw();
+        assert.deepEqual(visibleRoutes(h).sort(), [...workspaceRoutes, url].sort());
+      }
+      h.setPath(url + '-archive');
+      h.draw();
+      assert.deepEqual(visibleRoutes(h), workspaceRoutes);
+    }
+  }
+});
+
 test('menu stays closed on a wide viewport and opens an accessible drawer on a narrow one', () => {
   const h = harness();
   h.flush();
@@ -167,8 +213,7 @@ test('menu stays closed on a wide viewport and opens an accessible drawer on a n
   assert.equal(h.aside().props.role, undefined);
   assert.equal(h.content().props.inert, undefined);
   assert.equal(h.text(h.visibleLabel()), 'Menu');
-  const nav = h.nodes().find(node => node.props?.className === 'nav');
-  assert.equal(h.nodes(nav).filter(node => typeof node.props?.href === 'string').length, 23);
+  assert.deepEqual(visibleRoutes(h), workspaceRoutes);
   h.setMedia(false);
   h.open();
   assert.equal(h.shellClass(), 'shell');
