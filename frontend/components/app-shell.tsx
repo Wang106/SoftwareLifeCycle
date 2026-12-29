@@ -91,21 +91,19 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link allowBackground highlightCurrent href="/changes"><Localized>{"Changes"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/testing/dvp"><Localized>{"Testing / DVP"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/testing/releases"><Localized>{"Test Releases"}</Localized></Link>
+        <small><Localized>{"SOFTWARE PLATFORM"}</Localized></small>
         <Link allowBackground highlightCurrent href="/releases/standard"><Localized>{"Standard Releases"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/releases/application"><Localized>{"Application Releases"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/issues"><Localized>{"Issues"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/releases/matrix"><Localized>{"Release Matrix"}</Localized></Link>
+        <small><Localized>{"ISSUE MANAGEMENT"}</Localized></small>
+        <Link allowBackground highlightCurrent href="/issues"><Localized>{"Issues"}</Localized></Link>
         <small><Localized>{"ORGANIZATION"}</Localized></small>
         <Link allowBackground highlightCurrent href="/suppliers"><Localized>{"Suppliers"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/customers"><Localized>{"Customers"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/projects"><Localized>{"Projects"}</Localized></Link>
-        <small><Localized>{"DELIVERY & PRODUCTION"}</Localized></small>
+        <small><Localized>{"SOFTWARE DISTRIBUTION"}</Localized></small>
         <Link allowBackground highlightCurrent href="/distribution/deliveries"><Localized>{"Distribution"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/distribution/authorizations"><Localized>{"Authorizations"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/manufacturing/sites"><Localized>{"Manufacturing Sites"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/deployments"><Localized>{"Deployments"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/production/changeovers"><Localized>{"Software Changeovers"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/production/batches"><Localized>{"Production Batches"}</Localized></Link>
         <small><Localized>{"GOVERNANCE"}</Localized></small>
         <Link allowBackground highlightCurrent href="/approvals"><Localized>{"Approvals"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/release-decisions"><Localized>{"Release Decisions"}</Localized></Link>
