@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 from app.core.db import get_db
+from app.services.bms_scope import project_hardware
 from app.services.private_distribution_selection import PrivateDistributionSelection
 
 router=APIRouter(prefix='/api/v1/selection-context',tags=['private distribution selection'])
@@ -37,3 +38,21 @@ def package(package_id:uuid.UUID,request:Request,db:Session=Depends(get_db)):
 @router.get('/distributions/{distribution_id}/authorization-scope')
 def scope(distribution_id:uuid.UUID,query:Annotated[Page,Query()],request:Request,db:Session=Depends(get_db)):
     return PrivateDistributionSelection(db).scope(request,distribution_id,**query.model_dump())
+
+
+class ProjectHardwareFilters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    customer_id: uuid.UUID
+    internal_project_id: uuid.UUID | None = None
+    supplier_id: uuid.UUID | None = None
+    model_id: uuid.UUID | None = None
+    hardware_id: uuid.UUID | None = None
+    limit: int = Field(25, ge=1, le=50)
+    offset: int = Field(0, ge=0, le=100000)
+
+
+@router.get("/projects/{project_id}/bms-hardware")
+def hardware(project_id: uuid.UUID, query: Annotated[ProjectHardwareFilters, Query()],
+             request: Request, db: Session = Depends(get_db)):
+    """Only explicitly assigned hardware. This does not authorize a release."""
+    return project_hardware(db, request, project_id, **query.model_dump())

@@ -1,3 +1,9 @@
+## B02.2 scoped hardware lookup — 2026-12-30
+
+Base 21565809b275ad7f5cfdee9874ad053ec604ebeb (PR #289). Branch feature/b02-project-hardware-read through fd81919960092e26a0cf44c573ec5cdc36130bef. Private GET /api/v1/selection-context/projects/{project_id}/bms-hardware requires customer_id and explicit active PROJECT_VIEWER or PROJECT_ADMIN membership. The existing private session guard remains mandatory. Optional internal_project_id, supplier_id, model_id and hardware_id are conjunctive. Only explicit assignments are returned. This does not grant release or distribution permission.
+
+Local Python compilation passed. SQLite, PostgreSQL and HTTP middleware tests added for CI. See the corresponding PR for exact checks and merge evidence. No migration, grants, provider or real internal changes. Progress unchanged. Next verify existing-data upgrade, map software products explicitly before release selection and connect a private B02.3 project view. Local accounts remain separate B04 work. B01 viewport acceptance remains open.
+
 ## B02.1 project and hardware scope — 2026-12-30
 
 Base 55ff7898be38cb4d714b5400c0cbbe88a3b2ca07 (B01 PR #288). Feature feature/b02-bms-project-scope through 1bffb86e15b7303e846aadf765fbacad7cf38d5a. The previous configured head was 0035_baseline_package, not 0033. Migration 0036_bms_project_scope creates five empty mapping tables. No inferred assignments, approval, endpoint, grants or live data changes. One internal project can carry multiple supplier models. Paired foreign keys reject mismatched hardware. Downgrade requires empty new tables.
