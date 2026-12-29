@@ -1,3 +1,9 @@
+## B02.1 project and hardware scope — 2026-12-30
+
+Base 55ff7898be38cb4d714b5400c0cbbe88a3b2ca07 (B01 PR #288). Feature feature/b02-bms-project-scope through 1bffb86e15b7303e846aadf765fbacad7cf38d5a. The previous configured head was 0035_baseline_package, not 0033. Migration 0036_bms_project_scope creates five empty mapping tables. No inferred assignments, approval, endpoint, grants or live data changes. One internal project can carry multiple supplier models. Paired foreign keys reject mismatched hardware. Downgrade requires empty new tables.
+
+Local Python syntax checks and SQLite DDL example with nine negative cases passed via a standalone standard-library harness. Local dependencies for pytest, SQLAlchemy and PostgreSQL were unavailable. See associated PR for CI evidence. No deployment or restoration claimed. Keep published percentages unchanged. Next check repeat upgrade on a populated isolated fixture, product-to-model consistency and scoped read access before adding a UI. B01 viewport acceptance remains open. Offline tooling requires separate alignment with the actual migration head.
+
 ## B01 navigation checkpoint — 2026-12-30
 
 Base ee50e6669b2f2628ff58fa33f57c2fcfa54d6053, feature/v2-b01-navigation, implementation and tests through 06db6091e9bf62799cbf23f0bc90f56c8898aebf. The shared desktop and drawer navigation now groups standard releases, application releases and matrix under Software Platform. Issue Management is a peer. Distribution and authorizations stay visible. Manufacturing sites, deployment, changeover and batch links leave the primary menu only. No route, authorization, database, deployment or progress changes.

@@ -69,8 +69,8 @@ class WidthContractTests(unittest.TestCase):
             for node in ast.parse(path.read_text()).body:
                 if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'revision' for t in node.targets):
                     revisions.append(ast.literal_eval(node.value))
-        self.assertEqual(len([r for r in revisions if r != '0035_baseline_package']), 34)
-        self.assertEqual(len(revisions), 35)
+        self.assertEqual(len([r for r in revisions if r != '0036_bms_project_scope']), 35)
+        self.assertEqual(len(revisions), 36)
         self.assertGreater(max(map(len, revisions)), 32)
         self.assertLessEqual(max(map(len, revisions)), 64)
 

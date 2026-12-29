@@ -7,7 +7,7 @@ from alembic.script import ScriptDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 HEAD = '0030_private_upload_sessions'
-CURRENT_HEAD = '0035_baseline_package'
+CURRENT_HEAD = '0036_bms_project_scope'
 
 
 def test_upload_session_is_the_single_additive_migration_head():
@@ -16,8 +16,8 @@ def test_upload_session_is_the_single_additive_migration_head():
     scripts = ScriptDirectory.from_config(config)
     assert scripts.get_heads() == [CURRENT_HEAD]
     assert scripts.get_revision('0032_role_matrix').down_revision == '0031_optional_asr_associations'
-    assert scripts.get_revision(CURRENT_HEAD).down_revision == '0034_project_admin'
-    assert len(list(scripts.walk_revisions())) == 35
+    assert scripts.get_revision(CURRENT_HEAD).down_revision == '0035_baseline_package'
+    assert len(list(scripts.walk_revisions())) == 36
 
 
 def test_upload_metadata_is_private_and_registered():
