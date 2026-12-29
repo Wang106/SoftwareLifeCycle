@@ -12,6 +12,24 @@ function linkTarget(target: EventTarget | null) {
   return Boolean(node && typeof node.closest === 'function' && node.closest('a[href]'));
 }
 
+// Keep a way back to the current history list on deep links without advertising
+// production workflows in the ordinary workspace.
+function CurrentHistoryLink({ pathname }: { pathname: string | null }) {
+  if (pathname === '/manufacturing/sites' || pathname?.startsWith('/manufacturing/sites/')) {
+    return <Link allowBackground highlightCurrent href="/manufacturing/sites"><Localized>{"Manufacturing Sites"}</Localized></Link>;
+  }
+  if (pathname === '/deployments' || pathname?.startsWith('/deployments/')) {
+    return <Link allowBackground highlightCurrent href="/deployments"><Localized>{"Deployments"}</Localized></Link>;
+  }
+  if (pathname === '/production/changeovers' || pathname?.startsWith('/production/changeovers/')) {
+    return <Link allowBackground highlightCurrent href="/production/changeovers"><Localized>{"Software Changeovers"}</Localized></Link>;
+  }
+  if (pathname === '/production/batches' || pathname?.startsWith('/production/batches/')) {
+    return <Link allowBackground highlightCurrent href="/production/batches"><Localized>{"Production Batches"}</Localized></Link>;
+  }
+  return null;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -104,6 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <small><Localized>{"SOFTWARE DISTRIBUTION"}</Localized></small>
         <Link allowBackground highlightCurrent href="/distribution/deliveries"><Localized>{"Distribution"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/distribution/authorizations"><Localized>{"Authorizations"}</Localized></Link>
+        <CurrentHistoryLink pathname={pathname} />
         <small><Localized>{"GOVERNANCE"}</Localized></small>
         <Link allowBackground highlightCurrent href="/approvals"><Localized>{"Approvals"}</Localized></Link>
         <Link allowBackground highlightCurrent href="/release-decisions"><Localized>{"Release Decisions"}</Localized></Link>
