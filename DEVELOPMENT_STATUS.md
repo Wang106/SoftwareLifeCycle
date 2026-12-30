@@ -1,3 +1,9 @@
+## B02.3-5 — Hardware registration retry and permission loss — 2026-12-30
+
+Base 769e74cfdd5b377bf6bbbdef46d2a4813924a3f4 (#295), feature/b02-hardware-retry-browser implementation through 3afde650e3f3c545909a9fc402d87b5653167bd3. Prevent overlapping requests, verify the audit number against the original request and clear stale options on authentication, access, scope or assignment conflict responses. Unknown outcomes keep the original request in memory for explicit same-page retry. Reopening the project requires checking the register first.
+
+Two Chromium component journeys use the real form on loopback with synthetic responses. The strict report now requires all 16 approval cases and both hardware cases. Local report validator tests 30/30. See PR for exact CI, merge and deployment results. Base API verified live, Cloudflare #295 preview verified, production Worker unconfirmed. No changes to public read-only mode, identities, schema or milestone counts. Private end-to-end acceptance remains open. Next verify the private browser-session proxy with synthetic sessions against scoped backend receipts and denied replays.
+
 ## OPS-01 — Restore the read-only demo API — 2026-12-30
 
 Base 5a14e522bc5b7301d7eab1430e1aa31f2524fcac (#294). Implementation through 658e3a0b7ab4b2eb976fe0664976275aaa39a783 on feature/restore-readonly-demo-origin. Replacement free PostgreSQL bound internally in Render, public database ingress remains blocked. API live on that base with READ_ONLY_MODE=true and 20 demo releases imported. Free instance expires 2027-01-29. No production data or identity grants.
