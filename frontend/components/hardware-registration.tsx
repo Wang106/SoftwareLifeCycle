@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Localized } from './localized';
 import { pageSize, type Candidate } from '../lib/project-hardware';
 
 export default function HardwareRegistration({project, customer}: {project:string; customer:string}) {
+  const busy = useRef(false);
+  const [blocked,setBlocked] = useState(false);
   const [rows,setRows] = useState<Candidate[] | null>(null);
   const [offset,setOffset] = useState(0);
   const [more,setMore] = useState(false);
@@ -16,12 +18,22 @@ export default function HardwareRegistration({project, customer}: {project:strin
   const [receipt,setReceipt] = useState('');
   const scope = {project_id:project, customer_id:customer};
   async function send(body:string, start?:number) {
+    if (busy.current || blocked) return;
+    busy.current = true;
     setPending(true);
     setFailed(false);
     try {
       const response = await fetch('/api/project-hardware', {method:'POST',body,
         headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',redirect:'error'});
       if (response.status >= 500) throw Error();
+      if ([401,403,404,409].includes(response.status)) {
+        setRows(null);
+        setChoice('');
+        setReason('');
+        setRetry('');
+        setBlocked(true);
+        return;
+      }
       if (!response.ok) {
         setFailed(true);
         return;
@@ -33,14 +45,15 @@ export default function HardwareRegistration({project, customer}: {project:strin
         setChoice('');
         setOffset(start);
       } else {
-        if (!data.audit_event_no) throw Error();
+        const expected = 'BMS-HW-'+JSON.parse(body).request_id.replaceAll('-','');
+        if (data.audit_event_no !== expected) throw Error();
         setReceipt(data.audit_event_no);
         setRetry('');
       }
     } catch {
       if (start === undefined) setRetry(body);
       else setFailed(true);
-    } finally { setPending(false); }
+    } finally { busy.current = false; setPending(false); }
   }
   const load = (start:number) => send(JSON.stringify({...scope,offset:start}),start);
   function submit() {
@@ -54,6 +67,9 @@ export default function HardwareRegistration({project, customer}: {project:strin
       internal_project_id:row.internal_project_id,supplier_id:row.supplier_id,
       model_id:row.model_id,hardware_id:row.hardware_id}));
   }
+  if (blocked) return <Localized><section className="panel" role="alert">
+    <Localized>{'Access or hardware changed. Reopen the project and check the register before submitting again.'}</Localized>
+  </section></Localized>;
   return <Localized><section className="panel" aria-busy={pending}>
     {receipt ? <div role="status">
       <Localized>{'Hardware registered. Audit reference'}</Localized> <code>{receipt}</code>
