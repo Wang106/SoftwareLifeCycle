@@ -46,3 +46,38 @@ export function groupHardware(rows: HardwareRow[]) {
   }
   return [...groups.values()];
 }
+
+export type Candidate = Omit<HardwareRow, 'assignment_id'>;
+type Scope = {project_id:string; customer_id:string};
+type Register = Scope & Pick<Candidate, 'internal_project_id'|'supplier_id'|'model_id'|'hardware_id'> &
+  {request_id:string; reason:string};
+
+export function registrationInput(v: unknown): Register | (Scope & {offset:number}) | null {
+  if (!record(v) || !id(v.project_id) || !id(v.customer_id)) return null;
+  const scope = {project_id:v.project_id, customer_id:v.customer_id};
+  if (Object.keys(v).length === 3 && typeof v.offset === 'number' &&
+      hardwarePath(scope.project_id,scope.customer_id,v.offset)) return {...scope,offset:v.offset};
+  if (Object.keys(v).length !== 8 || !id(v.internal_project_id) || !id(v.supplier_id) ||
+      !id(v.model_id) || !id(v.hardware_id) || !id(v.request_id) ||
+      typeof v.reason !== 'string' || !v.reason.trim() || v.reason.length > 500) return null;
+  return {...scope, internal_project_id:v.internal_project_id,supplier_id:v.supplier_id,
+    model_id:v.model_id,hardware_id:v.hardware_id,request_id:v.request_id,reason:v.reason.trim()};
+}
+
+export function registrationResult(v: unknown, input: NonNullable<ReturnType<typeof registrationInput>>) {
+  if (!record(v)) return null;
+  if ('request_id' in input) {
+    if (v.request_id !== input.request_id || !id(v.assignment_id) ||
+        v.audit_event_no !== 'BMS-HW-'+input.request_id.replaceAll('-','')) return null;
+    return {assignment_id:v.assignment_id, audit_event_no:v.audit_event_no};
+  }
+  if (v.project_id !== input.project_id || v.customer_id !== input.customer_id ||
+      typeof v.has_more !== 'boolean' || !Array.isArray(v.items) || v.items.length > pageSize ||
+      (v.has_more && v.items.length !== pageSize)) return null;
+  const items: Candidate[] = [];
+  for (const row of v.items) {
+    if (!record(row) || 'assignment_id' in row || !validRow({...row,assignment_id:input.project_id})) return null;
+    items.push(row as Candidate);
+  }
+  return {items,has_more:v.has_more};
+}
