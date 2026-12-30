@@ -40,6 +40,7 @@ from starlette.concurrency import run_in_threadpool
 from app.api.releases import router as releases_router
 from app.api.dashboard import router as dashboard_router
 from app.api.approvals import router as approvals_router
+from app.api.project_hardware_assignment import router as hardware_assignment_router
 from app.api.private_distribution_selection import router as private_distribution_selection_router
 from app.api.private_evidence_selection import router as private_evidence_selection_router
 from app.api.distribution import router as distribution_router
@@ -101,6 +102,7 @@ app.include_router(asr_passport_router)
 app.include_router(asr_readiness_router)
 app.include_router(approvals_router)
 app.include_router(private_distribution_selection_router)
+app.include_router(hardware_assignment_router)
 app.include_router(private_evidence_selection_router)
 app.include_router(distribution_router)
 app.include_router(production_router)
@@ -162,9 +164,10 @@ async def read_only_guard(request: Request, call_next):
         request.method == 'POST' and path == '/api/v1/releases/application')
     is_asrc = path.startswith('/api/v1/application-component-declaration/') or path == '/api/v1/application-component-declarations'
     is_upload = path == '/api/v1/private-uploads' or path.startswith('/api/v1/private-uploads/')
-    is_private = is_upload or is_asrc or is_asr_creation or is_distribution_selection or is_identity_read or is_session_control or is_admin_control or is_batch_correction_context or is_changeover_correction_context or is_authorization_approval
+    is_hardware_assignment = path == "/api/v1/project-hardware-assignments"
+    is_private = is_hardware_assignment or is_upload or is_asrc or is_asr_creation or is_distribution_selection or is_identity_read or is_session_control or is_admin_control or is_batch_correction_context or is_changeover_correction_context or is_authorization_approval
     private_headers = {"Cache-Control": "private, no-store", "Pragma": "no-cache", "Vary": "Authorization"}
-    if is_asrc or is_upload:
+    if is_hardware_assignment or is_asrc or is_upload:
         private_headers['Vary'] += ', X-Browser-Session'
     if settings.read_only_mode and is_write and not is_session_control:
         return JSONResponse(
@@ -172,6 +175,8 @@ async def read_only_guard(request: Request, call_next):
             content={"detail": "read_only_mode"},
             headers=private_headers if is_private else None,
         )
+    if is_hardware_assignment and not settings.project_hardware_assignment_enabled:
+        return JSONResponse(status_code=403, content={"detail": "hardware_assignment_disabled"}, headers=private_headers)
     if is_upload and not settings.private_upload_http_enabled:
         return JSONResponse(status_code=403, content={'detail':'private_upload_disabled'}, headers=private_headers)
     if is_asrc and not settings.application_component_declaration_enabled:
@@ -195,7 +200,7 @@ async def read_only_guard(request: Request, call_next):
         vary = response.headers.get("Vary", "")
         if "authorization" not in {part.strip().lower() for part in vary.split(',')}:
             response.headers["Vary"] = (vary + ", Authorization").lstrip(', ')
-        if is_upload or is_asrc or is_asr_creation or is_distribution_selection or is_identity_read or is_admin_control or is_batch_correction_context or is_changeover_correction_context or is_authorization_approval:
+        if is_hardware_assignment or is_upload or is_asrc or is_asr_creation or is_distribution_selection or is_identity_read or is_admin_control or is_batch_correction_context or is_changeover_correction_context or is_authorization_approval:
             response.headers['Vary'] += ', X-Browser-Session'
     return response
 
