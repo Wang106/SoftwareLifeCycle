@@ -157,23 +157,23 @@ function harness() {
 const workspaceRoutes = [
   "/",
   "/changes",
-  "/testing/dvp",
+  "/releases/matrix",
+  "/resources",
+  "/baselines",
   "/testing/releases",
+  "/testing/dvp",
+  "/issues",
   "/releases/standard",
   "/releases/application",
-  "/releases/matrix",
-  "/issues",
-  "/suppliers",
-  "/customers",
-  "/projects",
-  "/distribution/deliveries",
-  "/distribution/authorizations",
   "/approvals",
   "/release-decisions",
-  "/resources",
-  "/activity",
+  "/distribution/deliveries",
+  "/distribution/authorizations",
+  "/projects",
+  "/customers",
+  "/suppliers",
   "/intake",
-  "/baselines"
+  "/activity"
 ];
 function visibleRoutes(h) {
   const nav = h.nodes().find(node => node.props?.className === 'nav');
