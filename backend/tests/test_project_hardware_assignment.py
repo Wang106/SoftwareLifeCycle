@@ -135,3 +135,23 @@ def test_concurrent_assignment_postgresql(approval_pg, monkeypatch, same_key):
         assert results[0][1] == results[1][1]
     with Session(engine) as db:
         assert counts(db, body) == (1, 1)
+
+
+def test_registration_candidates_are_scoped_and_disappear_on_submit(approval_client, approval_db, monkeypatch):
+    client, headers, ids = approval_client
+    db, _ = approval_db
+    body, grant = prepare(db, ids)
+    params = dict(project_id=str(body.project_id), customer_id=str(body.customer_id))
+    monkeypatch.setattr(settings, "project_hardware_assignment_enabled", True)
+    response = client.get(URL, headers=headers, params=params)
+    assert response.status_code == 200 and response.headers["cache-control"] == "private, no-store"
+    items = response.json()["items"]
+    assert len(items) == 3 and {x["hardware_code"] for x in items} == {"NEW", "FOREIGN"}
+    assert client.get(URL, headers=headers, params={**params, "customer_id": str(uuid4())}).status_code == 404
+    assert client.get(URL, headers=headers, params={**params, "offset": -1}).status_code == 422
+    assert client.post(URL, headers=headers, json=body.model_dump(mode="json")).status_code == 201
+    remaining = client.get(URL, headers=headers, params=params).json()["items"]
+    assert len(remaining) == 2 and all(x["hardware_code"] != "NEW" for x in remaining)
+    db.get(ProjectMembership, grant).status = "SUSPENDED"
+    db.commit()
+    assert client.get(URL, headers=headers, params=params).status_code == 404
