@@ -54,7 +54,7 @@ export default function HardwareRegistration({project, customer}: {project:strin
       internal_project_id:row.internal_project_id,supplier_id:row.supplier_id,
       model_id:row.model_id,hardware_id:row.hardware_id}));
   }
-  return <section className="panel" aria-busy={pending}>
+  return <Localized><section className="panel" aria-busy={pending}>
     {receipt ? <div role="status">
       <Localized>{'Hardware registered. Audit reference'}</Localized> <code>{receipt}</code>
       <p><button onClick={()=>window.location.reload()}><Localized>{'Refresh hardware list'}</Localized></button></p>
@@ -87,5 +87,5 @@ export default function HardwareRegistration({project, customer}: {project:strin
           </button>}
         </form>}
     </>}
-  </section>;
+  </section></Localized>;
 }
