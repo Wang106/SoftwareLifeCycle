@@ -24,6 +24,8 @@
 | B02.3 首包 | [项目硬件页](../../frontend/app/projects/%5Bid%5D/hardware/page.tsx) | 只读。新增、编辑及授权写入仍待实现 |
 | B02.3-2 | [软件产品与型号关联](../../backend/alembic/versions/0037_software_bms.py) · [项目查询](../../backend/app/services/bms_scope.py) | 产品筛选须同时具备项目及软件权限。关联维护页面待开发 |
 
+B02.3-3 首包提供[项目硬件登记接口](../../backend/app/api/project_hardware_assignment.py)和[权限及审计逻辑](../../backend/app/services/project_hardware_assignment.py)。仅允许有效项目管理员把既有型号下的硬件登记到本项目已有型号关系。默认关闭，受全局只读开关限制。相同申请重试前须重新核对身份、权限、范围和原始请求。新增关系不改变发布批准。前端维护表单、解除关联和全局型号字典维护仍待实现。
+
 B02.3-2 后仓库要求的迁移修订为 [0037_software_bms](../../backend/alembic/versions/0037_software_bms.py)，以 [当前配置](../../backend/app/core/config.py) 和迁移链核实变动。旧记录的 0030、0033、0035、0036 仅反映当时情况。公司实际库版本待现场核对。
 
 ## 如何核对状态
