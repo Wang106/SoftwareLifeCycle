@@ -491,3 +491,22 @@ PRIVATE_UPLOAD_CONTRACTS = {
         'Receive finite bytes for one existing reservation',
         'SINGLE_DURABLE_ATTEMPT_NO_RECEIVE_REPLAY'),
 }
+
+
+@dataclass(frozen=True)
+class ProjectHardwareContract:
+    operation: str = "Register existing hardware on an existing project/model relation"
+    authentication: str = "OIDC_REQUIRED_ACTIVE_USER_RECHECK_SUPPLIED_BROWSER_SESSION"
+    authorization: str = "ACTIVE_PROJECT_ADMIN_EXACT_CUSTOMER_PROJECT"
+    actor_binding: str = "AUTHENTICATED_PRINCIPAL"
+    public_exposure: str = "DEFAULT_OFF_READ_ONLY_BLOCKED"
+    audit: str = "ATOMIC_APPEND"
+    idempotency: str = "REQUEST_UUID_EXACT_ACTOR_REQUEST_AND_MAPPING"
+    concurrency: str = "ADMIN_GATE_ROW_LOCKS_AND_UNIQUE_ASSIGNMENT"
+    precondition: str = "ACTIVE_CUSTOMER_PROJECT_SUPPLIER_EXACT_MODEL_HARDWARE"
+
+
+# Maintenance is separate from submission, grant administration and approval.
+PROJECT_HARDWARE_CONTRACTS = {
+    ("POST", "/api/v1/project-hardware-assignments"): ProjectHardwareContract(),
+}
