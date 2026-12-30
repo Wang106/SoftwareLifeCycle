@@ -7685,3 +7685,9 @@ Both Worker configs now target the verified Render service. Explicitly disable r
 Base 769e74cfdd5b377bf6bbbdef46d2a4813924a3f4 (#295), feature/b02-hardware-retry-browser implementation through 3afde650e3f3c545909a9fc402d87b5653167bd3. Prevent overlapping requests, verify the audit number against the original request and clear stale options on authentication, access, scope or assignment conflict responses. Unknown outcomes keep the original request in memory for explicit same-page retry. Reopening the project requires checking the register first.
 
 Two Chromium component journeys use the real form on loopback with synthetic responses. The strict report now requires all 16 approval cases and both hardware cases. Local report validator tests 30/30. See PR for exact CI, merge and deployment results. Base API verified live, Cloudflare #295 preview verified, production Worker unconfirmed. No changes to public read-only mode, identities, schema or milestone counts. Private end-to-end acceptance remains open. Next verify the private browser-session proxy with synthetic sessions against scoped backend receipts and denied replays.
+
+## B01 — 北京时间提交标志 · 2026-12-30
+
+基于 b51d701547bb59909cb0898a36d2e71bbc13470e (#296)，分支 feature/beijing-commit-timestamp，实现至 faaf6a06344b53eb246db38fdcc36263791dcc70。全站左下角显示当前构建源码的 Git 提交者时间，固定北京时间 yyyy-mm-dd hh-mm-ss。以构建时 git show -s --format=%ct HEAD 为准。无 Git 历史的镜像构建可传入 --build-arg SLC_COMMIT_EPOCH="$(git show -s --format=%ct HEAD)"。缺失时显示未知，禁止替换成访问或打包时间。
+
+本地 3 项 Node 时间测试通过。CI 核对桌面与手机左下角及时间值，结果和部署记录见本包 PR。上版 Render 已上线，Cloudflare 预览已部署，正式 Worker 未核实。未更改数据库、权限或验收百分比。下一步继续 B02 项目硬件会话代理和后端联调，再推进 B03 版本来源和适用组合。
