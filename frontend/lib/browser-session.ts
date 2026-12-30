@@ -1444,3 +1444,23 @@ export async function readProjectHardware(config: SessionConfig, cookie: string 
   const page = response?.status === 200 ? parseHardware(response.value, project, customer) : null;
   return page ? { state: 'ready', ...page } as const : { state: 'unavailable' } as const;
 }
+
+export async function registrationRequest(config: SessionConfig, cookie: string | undefined,
+  data: unknown, fetcher: typeof fetch = fetch) {
+  const {registrationInput,registrationResult} = await import('./project-hardware');
+  const input = registrationInput(data);
+  if (!input) return {status:400,value:{error:'invalid_request'}};
+  if (!await resolveSession(config,cookie,fetcher)) return {status:401,value:{error:'session_required'}};
+  const envelope = await openCookie(config,SESSION_COOKIE,cookie) as Envelope;
+  const write = 'request_id' in input;
+  const path = '/api/v1/project-hardware-assignments' + (write ? '' : '?' +
+    new URLSearchParams({project_id:input.project_id,customer_id:input.customer_id,offset:String(input.offset)}));
+  const response = await privateRequest(config,path,envelope.token,fetcher,
+    write ? {method:'POST',body:JSON.stringify(input)} : {},envelope.sid,131072);
+  if (response && (response.status === 200 || (write && response.status === 201))) {
+    const value = registrationResult(response.value,input);
+    if (value) return {status:200,value};
+  }
+  const status = response && [401,403,404,409,422].includes(response.status) ? response.status : 502;
+  return {status,value:{error:status === 502 ? 'outcome_unknown' : 'request_denied'}};
+}
