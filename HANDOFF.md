@@ -7655,3 +7655,9 @@ Local Python compilation passed. SQLite, PostgreSQL and HTTP middleware tests ad
 Base ff3dd3efec4009b788d71c906c609e9209981dc6 (#290), feature/b02-project-hardware-view through 2cb5d1e268529bcd39d4bbd5fde5e3e7253addff. The project profile links to a private, dynamic hardware page. Uses the existing private distribution selection configuration and authenticated server session. Project and customer IDs must match. Groups are page-local, 25 assignments per page. Private data does not confer release authority. See docs/v2-review/INDEX.md for the public V2 inventory.
 
 Three local Node checks on path bounds, response pins and grouping passed. The SSR fixture, build and CI evidence are tracked on the PR. No deployment, identity enablement or write access claimed. No progress ledger change. Next verify the signed-in UI in a controlled environment, review explicit product-model binding and prepare separately authorized mapping maintenance. B01 viewport evidence and populated upgrade remain open.
+
+## B02.3-2 product and model bindings — 2026-12-30
+
+Base 8f442d6081d89fb8bd461b02c115b36a714d7b22 (#291), feature/b02-product-model-binding implementation through 0b7a1396a9c78207bda8fd9fb417c79b8886f06d. Alembic 0037_software_bms adds explicit pairs with a shared supplier enforced on both foreign keys. No inferred links or release approval. Optional software_id on the private project hardware read requires both existing project access and an active viewer/maintainer grant on the active product. An unbound product returns no assignments. Existing reads without this filter keep their original scope.
+
+Python compilation and JSON parsing checked locally. See associated PR for SQLite, PostgreSQL and HTTP checks, merge and CI. No real data, deployment or write switches changed. Next design authorized, audited maintenance and expose product filtering on the private UI. Populated upgrade and real session checks remain open. No progress ledger change.
