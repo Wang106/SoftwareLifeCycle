@@ -1,13 +1,13 @@
 'use strict';
 // Never start Next or connect to an API/provider. All generated artifacts live in
-// an owned OS temporary directory; the server can serve only four fixed paths.
+// an owned OS temporary directory; the server can serve only five fixed paths.
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
 const http=require('node:http');
 const {execFileSync}=require('node:child_process');
 const frontend=path.resolve(__dirname,'..');
-const PAGE_PATHS=Object.freeze(['/component/approval','/component/readonly','/component/disabled']);
+const PAGE_PATHS=Object.freeze(['/component/approval','/component/readonly','/component/disabled','/component/hardware']);
 const SCRIPT_PATH='/component.js';
 const API_PATHS=Object.freeze(['/auth/authorization-approval-context','/auth/authorization-approval','/auth/authorization-approval-receipt']);
 const HTML='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Synthetic component fixture</title></head><body><main id="component-root"></main><script defer src="/component.js"></script></body></html>';
