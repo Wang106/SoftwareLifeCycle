@@ -1,3 +1,9 @@
+## B02.3-3 project hardware assignment — 2026-12-30
+
+Base 9e8db8af75b178bc89d5e4784e643dd43c353464 (#292), feature/b02-project-hardware-assignment through 2c33962305b0ba02959c406efa753d2288cd2f4e. Adds one separate opt-in maintenance operation POST /api/v1/project-hardware-assignments. Only an active PROJECT_ADMIN on the exact customer project may register existing hardware on an existing internal project/model relation. No global catalog creation, edits, release approvals or unassignment. Default disabled. Existing read-only, principal and browser session checks remain in force. Request replay rechecks scope and compares the full normalized request and authenticated actor. Assignment and audit are atomic.
+
+Local Python compile check passed. HTTP, rollback and PostgreSQL concurrency tests added. See PR for final CI evidence. No provider deployment, identity grants, business writes, schema or ledger changes. Next add scoped candidate selection and authenticated maintenance UI. B01 viewport and populated upgrade remain open.
+
 ## B02.3-2 product and model bindings — 2026-12-30
 
 Base 8f442d6081d89fb8bd461b02c115b36a714d7b22 (#291), feature/b02-product-model-binding implementation through 0b7a1396a9c78207bda8fd9fb417c79b8886f06d. Alembic 0037_software_bms adds explicit pairs with a shared supplier enforced on both foreign keys. No inferred links or release approval. Optional software_id on the private project hardware read requires both existing project access and an active viewer/maintainer grant on the active product. An unbound product returns no assignments. Existing reads without this filter keep their original scope.
