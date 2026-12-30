@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     read_only_mode: bool = False
     auth_mode: Literal["disabled", "oidc"] = "disabled"
     application_component_declaration_enabled: bool = False
+    project_hardware_assignment_enabled: bool = False
     private_upload_http_enabled: bool = False
     private_upload_root: str | None = None
     private_upload_scope_id: uuid.UUID | None = None
