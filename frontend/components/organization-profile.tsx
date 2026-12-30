@@ -27,6 +27,7 @@ export default async function OrganizationProfile({kind, identifier, search}: {k
           <><span><Localized>{'Customer'}</Localized></span>{row.customer_code ? <Link href={`/customers/${encodeURIComponent(row.customer_code)}`}><Localized>{row.customer_name}</Localized></Link> : <b>{row.customer_id}</b>}
           <span><Localized>{'Vehicle Platform'}</Localized></span><b><Localized>{row.vehicle_platform ?? '—'}</Localized></b><span><Localized>{'Latest Application Release'}</Localized></span><b><OrganizationRelease row={row}/></b></>}
     </div></section>
+    {kind === 'projects' && row.customer_id && <p><Link prefetch={false} href={path+'/hardware?customer='+encodeURIComponent(row.customer_id)}><Localized>{'Project BMS hardware →'}</Localized></Link></p>}
     {!supplier && <p><Link href={`/releases/matrix?${customer ? 'customer='+encodeURIComponent(row.code) : 'project_id='+row.id}`}><Localized>{'View complete release history →'}</Localized></Link></p>}
     <div className="summary"><div><b>{count}</b><span><Localized>{heading}</Localized></span></div>{customer && <div><b>{row.released_project_count}</b><span><Localized>{'Projects with software release'}</Localized></span></div>}</div>
     <section className="panel"><form method="get" className="filters"><label><Localized>{'Page size'}</Localized> <input name="limit" type="number" min={1} max={100} defaultValue={query.get('limit') ?? '50'}/></label><button type="submit"><Localized>{'Filter'}</Localized></button> <Link href={path}><Localized>{'Reset'}</Localized></Link></form></section>
