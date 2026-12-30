@@ -2782,5 +2782,7 @@
   "Outcome unknown. Retry the same request or check the register.": "结果尚未确认，请重试原请求或核对登记记录。",
   "Retry same request": "重试原请求",
   "Confirm registration": "确认登记",
-  "Access or hardware changed. Reopen the project and check the register before submitting again.": "访问权限或硬件信息已变化。请重新打开项目并核对登记记录，再决定是否提交。"
+  "Access or hardware changed. Reopen the project and check the register before submitting again.": "访问权限或硬件信息已变化。请重新打开项目并核对登记记录，再决定是否提交。",
+  "Commit (UTC+8)": "提交（北京时间）",
+  "Commit time unavailable": "提交时间未知"
 }

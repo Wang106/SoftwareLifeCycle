@@ -12,7 +12,7 @@ function linkTarget(target: EventTarget | null) {
   return Boolean(node && typeof node.closest === 'function' && node.closest('a[href]'));
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, commitTime }: { children: ReactNode; commitTime?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [narrow, setNarrow] = useState(false);
@@ -143,5 +143,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
       <div className="content" inert={drawer ? true : undefined}><Localized>{children}</Localized></div>
     </main>
+    <div className="commit-stamp">
+      <Localized>{commitTime
+        ? <><span><Localized>{'Commit (UTC+8)'}</Localized></span> <code>{commitTime}</code></>
+        : <Localized>{'Commit time unavailable'}</Localized>}</Localized>
+    </div>
   </div>;
 }

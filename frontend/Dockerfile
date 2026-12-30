@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+ARG SLC_COMMIT_EPOCH
 RUN npm run build
 FROM node:22-alpine
 WORKDIR /app

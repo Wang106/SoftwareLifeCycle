@@ -58,6 +58,18 @@ test('dashboard streams before data; bounded full prefetch follows; long sidebar
   await page.waitForTimeout(800);
   expect(app.fixture.requests.length).toBe(3);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const stamp = page.locator('.commit-stamp');
+  const epoch = Number(require('node:child_process').execFileSync('git',['show','-s','--format=%ct','HEAD'],{encoding:'utf8'}));
+  const beijing = new Date((epoch+28800)*1000).toISOString().slice(0,19).replace('T',' ').replaceAll(':','-');
+  async function checkStamp() {
+    await expect(stamp.locator('code')).toHaveText(beijing);
+    await expect(stamp).toBeInViewport();
+    expect(await stamp.evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      return box.left===0 && Math.abs(box.bottom-innerHeight)<1 && el.scrollWidth<=el.clientWidth;
+    })).toBe(true);
+  }
+  await checkStamp();
   const side = page.locator('.side');
   await side.evaluate(element => { element.scrollTop = element.scrollHeight; });
   expect(await page.evaluate(() => {
@@ -69,6 +81,7 @@ test('dashboard streams before data; bounded full prefetch follows; long sidebar
   await info.attach('synthetic-long-sidebar', { body: await page.screenshot(), contentType: 'image/png' });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(side).toBeHidden();
+  await checkStamp();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

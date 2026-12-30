@@ -15,7 +15,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return <html lang={locale === 'zh' ? 'zh-CN' : 'en'}><body>
     <LanguageProvider initialLocale={locale}>
       <NavigationPriorityProvider>
-        <AppShell><Localized>{children}</Localized></AppShell>
+        <AppShell commitTime={process.env.NEXT_PUBLIC_SLC_COMMIT_TIME}><Localized>{children}</Localized></AppShell>
       </NavigationPriorityProvider>
     </LanguageProvider>
   </body></html>;

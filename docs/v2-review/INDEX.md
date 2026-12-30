@@ -21,10 +21,10 @@
 | B01 | [#288](https://github.com/Wang106/SoftwareLifeCycle/pull/288) 导航分组与历史深链 | 三种指定视口的视觉验收 |
 | B02.1 | [#289](https://github.com/Wang106/SoftwareLifeCycle/pull/289) 五张关系表 | 带历史数据副本升级 |
 | B02.2 | [#290](https://github.com/Wang106/SoftwareLifeCycle/pull/290) 按项目范围读取硬件 | 真实身份与内网试点 |
-| B02.3 首包 | [项目硬件页](../../frontend/app/projects/%5Bid%5D/hardware/page.tsx) | 只读。新增、编辑及授权写入仍待实现 |
+| B02.3 首包 | [项目硬件页](../../frontend/app/projects/%5Bid%5D/hardware/page.tsx) | 首包为只读，后续登记见下文。编辑及解除关联未完成 |
 | B02.3-2 | [软件产品与型号关联](../../backend/alembic/versions/0037_software_bms.py) · [项目查询](../../backend/app/services/bms_scope.py) | 产品筛选须同时具备项目及软件权限。关联维护页面待开发 |
 
-B02.3-3 首包提供[项目硬件登记接口](../../backend/app/api/project_hardware_assignment.py)和[权限及审计逻辑](../../backend/app/services/project_hardware_assignment.py)。仅允许有效项目管理员把既有型号下的硬件登记到本项目已有型号关系。默认关闭，受全局只读开关限制。相同申请重试前须重新核对身份、权限、范围和原始请求。新增关系不改变发布批准。前端维护表单、解除关联和全局型号字典维护仍待实现。
+B02.3-3 首包提供[项目硬件登记接口](../../backend/app/api/project_hardware_assignment.py)和[权限及审计逻辑](../../backend/app/services/project_hardware_assignment.py)。仅允许有效项目管理员把既有型号下的硬件登记到本项目已有型号关系。默认关闭，受全局只读开关限制。相同申请重试前须重新核对身份、权限、范围和原始请求。新增关系不改变发布批准。后续已增加登记表单。解除关联和全局型号字典维护仍待实现。
 
 B02.3-2 后仓库要求的迁移修订为 [0037_software_bms](../../backend/alembic/versions/0037_software_bms.py)，以 [当前配置](../../backend/app/core/config.py) 和迁移链核实变动。旧记录的 0030、0033、0035、0036 仅反映当时情况。公司实际库版本待现场核对。
 
@@ -35,4 +35,10 @@ B02.3-2 后仓库要求的迁移修订为 [0037_software_bms](../../backend/alem
 - [旧专项计划](../development-plan-progress.json) 沿用原统计口径。A07 单独计算 V2 的通过批次，不能直接换算。
 - 仅提交脱敏的业务规则、代码、测试及交付结论。聊天全文、原始办公附件、真实身份、业务数据、凭据和内部部署参数不在本目录同步范围内。
 
-- B02.3-4 项目硬件登记表单与候选查询，见 [交接记录](../../HANDOFF.md)。公开环境保持只读，部署和内网验收单独核实。
+## 当前进度与顺序
+
+- B01 已合并导航。新增全站提交时间标志，保留三种视口的完整视觉验收任务。
+- B02 已合并硬件候选和登记表单 [#294](https://github.com/Wang106/SoftwareLifeCycle/pull/294)、登记异常处理与组件测试 [#296](https://github.com/Wang106/SoftwareLifeCycle/pull/296)。先完成会话代理及后端联调、历史数据升级和关联维护。
+- B03 优先完成 SSR、依赖 SSR 的 ASR、独立 ASR 及客户和硬件适用组合。B04 补管理员分配账号、岗位、代理和自批限制。
+- B05–B09 依次衔接软件包、送测、Issue 横展、正式审批和分发。B10–B12 覆盖工作台、离线部署恢复、SMTP。逐项复用并核验已有能力，验收标准见 [A07](SWLC_A07_Development_Plan.md)。
+- 公开站维持只读。[#295](https://github.com/Wang106/SoftwareLifeCycle/pull/295) 已修正 API 地址。预览部署不能替代正式域名验收。

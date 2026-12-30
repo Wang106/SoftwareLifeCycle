@@ -16,7 +16,7 @@ test('desktop shell keeps the sticky rail and does not show the menu button', ()
   assert.match(css, /\.shell\{[^}]*grid-template-columns:248px 1fr/);
   assert.match(css, /\.side\{[^}]*position:sticky[^}]*overflow-y:auto[^}]*display:flex/);
   assert.ok(css.indexOf('.nav-toggle{display:none}') >= 0 && css.indexOf('.nav-toggle{display:none}') < narrowAt);
-  assert.match(layout, /<AppShell><Localized>\{children\}<\/Localized><\/AppShell>/);
+  assert.match(layout, /<AppShell commitTime=\{process\.env\.NEXT_PUBLIC_SLC_COMMIT_TIME\}><Localized>\{children\}<\/Localized><\/AppShell>/);
   assert.doesNotMatch(layout, /className="side"|className="nav-toggle"/);
 });
 
