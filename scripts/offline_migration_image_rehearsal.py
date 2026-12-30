@@ -33,7 +33,7 @@ FORMAT = 'slc-offline-migration-image-rehearsal-v1'
 SUCCESS = 'MIGRATION_IMAGE_SMOKE_PASSED_NOT_DATABASE_ACCEPTANCE'
 # Fixed structural expectation for the applied chain. The in-container PROBE below
 # repeats the same count and head because it runs without this module on its path.
-MIGRATION_COUNT = 36
+MIGRATION_COUNT = 37
 MIN_FREE = 20 * 1024**3
 MAX_TAR = migration.MAX_CONTEXT_BYTES + 8 * 1024**2
 BUILD_SOURCES = frozenset({
@@ -428,9 +428,9 @@ def main():
             assert declarations['down_revision'] == previous
             assert declarations['branch_labels'] is None and declarations['depends_on'] is None
             previous = declarations['revision']; count += 1
-    assert count == 36 and previous == '0036_bms_project_scope'
+    assert count == 37 and previous == '0037_software_bms'
     print(json.dumps({'status': 'MIGRATION_DEPENDENCIES_AND_SOURCE_VERIFIED', 'wheel_count': 30,
-                      'migration_count': 36, 'source_file_count': len(files), 'database_connected': False,
+                      'migration_count': 37, 'source_file_count': len(files), 'database_connected': False,
                       'migrations_executed': False}, sort_keys=True))
 try:
     main()
