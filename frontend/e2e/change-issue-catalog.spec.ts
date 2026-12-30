@@ -208,7 +208,12 @@ async function journey(page: Page, context: BrowserContext, kind: Kind, phase: P
   const pendingCandidateIds = beforeNavigation.filter(read => read.outcome === 'pending').map(read => read.id);
   expect(pendingCandidateIds.length, 'A real target RSC body must still be pending before leaving').toBeGreaterThan(0);
   const lastBeforeNavigationId = Math.max(...beforeNavigation.map(read => read.id));
-  await page.locator('.side a[href="/projects"]').click();
+  {
+    const projects = page.locator('.side a[href="/projects"]');
+    const dataGroup = page.locator('.side details').filter({has:page.locator('a[href="/projects"]')});
+    if (!await projects.isVisible()) await dataGroup.locator('summary').click();
+    await projects.click();
+  }
   await expect(page).toHaveURL(transport.origin + '/projects');
   await expect(content.getByRole('heading', { name: chinese ? '项目' : 'Projects', exact: true, level: 1 })).toBeVisible();
   await expect.poll(() => browserReads.some(read => read.kind === 'navigation' && read.path.startsWith('/projects'))).toBe(true);
