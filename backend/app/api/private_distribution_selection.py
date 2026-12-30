@@ -43,6 +43,7 @@ def scope(distribution_id:uuid.UUID,query:Annotated[Page,Query()],request:Reques
 class ProjectHardwareFilters(BaseModel):
     model_config = ConfigDict(extra="forbid")
     customer_id: uuid.UUID
+    software_id: uuid.UUID | None = None
     internal_project_id: uuid.UUID | None = None
     supplier_id: uuid.UUID | None = None
     model_id: uuid.UUID | None = None
