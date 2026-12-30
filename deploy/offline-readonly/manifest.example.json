@@ -1,7 +1,7 @@
 {
   "format": "slc-offline-readonly-v1",
   "source_commit": "REPLACE_WITH_VERIFIED_40_HEX_COMMIT",
-  "required_db_revision": "0036_bms_project_scope",
+  "required_db_revision": "0037_software_bms",
   "images": {
     "api": {
       "archive": "api.tar",

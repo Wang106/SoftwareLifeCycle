@@ -276,7 +276,7 @@ class DatabaseEvidenceTests(unittest.TestCase):
                       "'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'",
                       "'INSERT,UPDATE,REFERENCES'", "'USAGE,UPDATE'", "'TEMP'",
                       'relrowsecurity', 'relforcerowsecurity', 'relhasrules', 'pg_catalog.pg_inherits',
-                      'pg_catalog.pg_largeobject_metadata', '0036_bms_project_scope'):
+                      'pg_catalog.pg_largeobject_metadata', '0037_software_bms'):
             self.assertIn(token, sql)
         guard = sql.index('\\if :readiness_migration_readable')
         read = sql.index('FROM ONLY public.alembic_version')

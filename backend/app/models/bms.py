@@ -1,7 +1,7 @@
 """Explicit hardware eligibility. No row here constitutes a release approval."""
 import uuid
 
-from sqlalchemy import CheckConstraint, ForeignKey, ForeignKeyConstraint, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -25,6 +25,7 @@ class BmsModel(Base):
     __table_args__ = (
         CheckConstraint("code = trim(code) AND length(code) BETWEEN 1 AND 80", name="ck_bms_models_code"),
         UniqueConstraint("supplier_id", "code"),
+        UniqueConstraint("id", "supplier_id", name="uq_model_supplier_pair"),
     )
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     supplier_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("suppliers.id"), nullable=False)
@@ -66,3 +67,18 @@ class ProjectBmsHardware(Base):
     project_bms_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     hardware_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     model_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+
+
+class SoftwareBmsModel(Base):
+    """A catalog binding only. Hardware scope and release approval are separate."""
+    __tablename__ = "software_bms_models"
+    __table_args__ = (
+        ForeignKeyConstraint(["software_id", "supplier_id"],
+                             ["software_products.id", "software_products.supplier_id"]),
+        ForeignKeyConstraint(["model_id", "supplier_id"],
+                             ["bms_models.id", "bms_models.supplier_id"]),
+        Index("ix_software_bms_model", "model_id"),
+    )
+    software_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    model_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    supplier_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)

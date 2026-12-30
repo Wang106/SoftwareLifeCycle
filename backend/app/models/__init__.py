@@ -18,4 +18,4 @@ from app.models.revocation import *
 from app.models.production_history import *
 
 from app.models.upload import *
-from app.models.bms import BmsHardware, BmsModel, InternalProject, ProjectBms, ProjectBmsHardware
+from app.models.bms import BmsHardware, BmsModel, InternalProject, ProjectBms, ProjectBmsHardware, SoftwareBmsModel

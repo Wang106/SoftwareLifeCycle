@@ -4,14 +4,14 @@ from uuid import UUID
 from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 
-from app.models.bms import BmsHardware, BmsModel, InternalProject, ProjectBms, ProjectBmsHardware
-from app.models.core import Customer, Project, Supplier
-from app.models.security import ProjectMembership
+from app.models.bms import BmsHardware, BmsModel, InternalProject, ProjectBms, ProjectBmsHardware, SoftwareBmsModel
+from app.models.core import Customer, Project, Supplier, SoftwareProduct
+from app.models.security import ProjectMembership, SoftwareMembership
 from app.services.private_distribution_selection import PrivateDistributionSelection, deny
 
 
 def project_hardware(db: Session, request, project_id: UUID, *, customer_id: UUID,
-                     internal_project_id: UUID | None = None, supplier_id: UUID | None = None,
+                     software_id: UUID | None = None, internal_project_id: UUID | None = None, supplier_id: UUID | None = None,
                      model_id: UUID | None = None, hardware_id: UUID | None = None,
                      limit: int = 25, offset: int = 0):
     """Use a dedicated request session. A missing project grant reveals no directory data."""
@@ -50,6 +50,24 @@ def project_hardware(db: Session, request, project_id: UUID, *, customer_id: UUI
                                     BmsHardware.model_id == link.model_id))
             .where(ProjectBms.project_id == project_id, Supplier.status == "ACTIVE")
         )
+        if software_id is not None:
+            grant = db.scalar(
+                select(SoftwareMembership.id)
+                .join(SoftwareProduct, SoftwareProduct.id == SoftwareMembership.software_id)
+                .where(SoftwareMembership.principal_id == actor.id,
+                       SoftwareMembership.software_id == software_id,
+                       SoftwareMembership.status == "ACTIVE",
+                       SoftwareMembership.role.in_(("SOFTWARE_VIEWER", "SOFTWARE_MAINTAINER")),
+                       SoftwareProduct.status == "ACTIVE")
+                .order_by(SoftwareMembership.id).limit(1).with_for_update()
+            )
+            if grant is None:
+                deny()
+            stmt = stmt.join(SoftwareBmsModel, and_(
+                SoftwareBmsModel.model_id == BmsModel.id,
+                SoftwareBmsModel.supplier_id == Supplier.id,
+                SoftwareBmsModel.software_id == software_id,
+            ))
         for column, value in ((InternalProject.id, internal_project_id), (Supplier.id, supplier_id),
                               (BmsModel.id, model_id), (BmsHardware.id, hardware_id)):
             if value is not None:

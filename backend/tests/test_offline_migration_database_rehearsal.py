@@ -70,7 +70,7 @@ class JointTests(unittest.TestCase):
         self.assertIn("os.readlink('/proc/self/ns/net') == sys.argv[1]", m.MIGRATE)
 
     def test_runtime_is_original_chain_no_shortcuts(self):
-        self.assertIn("command.upgrade(Config('/app/alembic.ini'), '0036_bms_project_scope')", m.MIGRATE)
+        self.assertIn("command.upgrade(Config('/app/alembic.ini'), '0037_software_bms')", m.MIGRATE)
         for forbidden in ('command.stamp', 'create_all', 'command.downgrade', 'seed_demo'):
             self.assertNotIn(forbidden, m.MIGRATE)
         self.assertIn("sys.path.insert(0, '/app')", m.MIGRATE)

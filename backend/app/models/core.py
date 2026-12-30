@@ -39,6 +39,7 @@ class Project(Base):
 
 class SoftwareProduct(Base):
     __tablename__ = "software_products"
+    __table_args__ = (UniqueConstraint("id", "supplier_id", name="uq_product_supplier_pair"),)
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uid)
     supplier_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("suppliers.id"), nullable=False)
     code: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
