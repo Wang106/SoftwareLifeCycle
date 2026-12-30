@@ -1,3 +1,7 @@
+## Owner update — 2026-12-30
+
+Deploy each accepted main update immediately through the existing protected deployment paths. Verify the exact main commit separately on frontend and API and report any failure or unverified result. Keep the public demo read-only. The owner authorized a free replacement demo PostgreSQL instance for this recovery, superseding the expired database restriction below for this operation only. No paid upgrades or real data.
+
 ## Current owner authorization — 2026-11-01
 
 Use Codex / ChatGPT Work. The owner explicitly authorizes project work by default

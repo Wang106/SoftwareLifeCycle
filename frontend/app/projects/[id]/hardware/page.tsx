@@ -1,3 +1,4 @@
+import HardwareRegistration from '../../../../components/hardware-registration';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { Localized } from '../../../../components/localized';
@@ -47,6 +48,9 @@ export default async function HardwarePage({ params, searchParams }: {
       : result.state === 'signin' ? <section className="panel"><Link href="/account"><Localized>{'Sign in to view hardware'}</Localized></Link></section>
       : result.state !== 'ready' ? <section className="panel"><Localized>{'Hardware unavailable. Check project access or reopen the project.'}</Localized></section>
       : <>
+        {process.env.PROJECT_HARDWARE_ASSIGNMENT_MODE === 'enabled' &&
+          summary?.kind === 'projects' && summary.id === id && summary.customer_id === customer &&
+          <HardwareRegistration key={id+customer} project={id} customer={customer}/>}
         {!result.items.length && <section className="panel"><Localized>{offset ? 'No more assignments.' : 'No hardware assigned to this project.'}</Localized></section>}
         {groupHardware(result.items).map(group => {
           const row = group[0];

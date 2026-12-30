@@ -2770,5 +2770,16 @@
   "Manifest hash": "清单哈希",
   "Baseline ID": "基线 ID",
   "Item count": "条目数",
-  "RETIRED": "已退役"
+  "RETIRED": "已退役",
+  "Hardware registered. Audit reference": "硬件已登记。审计编号",
+  "Refresh hardware list": "刷新硬件列表",
+  "Request failed. Check access and project details.": "请求失败，请检查权限和项目信息。",
+  "Register existing hardware": "登记已有硬件",
+  "No available hardware on this page.": "本页没有可登记的硬件。",
+  "Internal project / supplier / BMS / hardware": "内部项目 / 供应商 / BMS 型号 / 硬件版本",
+  "Choose a combination": "请选择组合",
+  "Reason for registration": "登记原因",
+  "Outcome unknown. Retry the same request or check the register.": "结果尚未确认，请重试原请求或核对登记记录。",
+  "Retry same request": "重试原请求",
+  "Confirm registration": "确认登记"
 }

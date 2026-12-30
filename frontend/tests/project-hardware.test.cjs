@@ -45,9 +45,30 @@ test('identical labels never combine different suppliers or internal projects',(
   assert.deepEqual(groups.map(g=>g.length),[2,1,1]);
 });
 
+test('registration pins candidates and receipts to the selected scope and request',()=>{
+  const scope={project_id:project,customer_id:customer};
+  const list=lib.registrationInput({...scope,offset:0});
+  const {assignment_id,...candidate}=row;
+  const response={...payload,items:[candidate]};
+  assert.deepEqual(lib.registrationResult(response,list),{items:[candidate],has_more:false});
+  assert.equal(lib.registrationResult({...response,customer_id:id(8)},list),null);
+  assert.equal(lib.registrationResult(payload,list),null);
+  const write={...scope,request_id:id(9),internal_project_id:id(4),supplier_id:id(5),
+    model_id:id(6),hardware_id:id(7),reason:'Fit'};
+  assert.deepEqual(lib.registrationInput(write),write);
+  for(const delta of [{offset:0},{request_id:'abc'},{reason:'  '},{reason:'a'.repeat(501)},{actor:id(3)}])
+    assert.equal(lib.registrationInput({...write,...delta}),null);
+  const audit_event_no='BMS-HW-'+id(9).replaceAll('-','');
+  const receipt={assignment_id,request_id:id(9),audit_event_no};
+  assert.deepEqual(lib.registrationResult(receipt,write),{assignment_id,audit_event_no});
+  assert.equal(lib.registrationResult({...receipt,request_id:id(8)},write),null);
+  assert.equal(lib.registrationResult({...receipt,audit_event_no:'other'},write),null);
+});
+
 test('private page guards the read and distinguishes empty, unavailable and registered rows', async()=>{
   let calls=0, enabled=false, result={state:'unavailable'};
   const Page=compile('app/projects/[id]/hardware/page.tsx',{
+    '../../../../components/hardware-registration':()=>null,
     'next/headers':{cookies:async()=>({get:()=>({value:'fake'})})},
     'next/link':({children,href})=>React.createElement('a',{href},children),
     '../../../../lib/project-hardware':lib,

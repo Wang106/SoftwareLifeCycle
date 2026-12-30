@@ -34,3 +34,5 @@ B02.3-2 后仓库要求的迁移修订为 [0037_software_bms](../../backend/alem
 - [合并记录](https://github.com/Wang106/SoftwareLifeCycle/pulls?q=is%3Apr+is%3Amerged) 和 [Actions](https://github.com/Wang106/SoftwareLifeCycle/actions) 用于核对具体提交与验收任务。PR 通过不代表已部署至内网。
 - [旧专项计划](../development-plan-progress.json) 沿用原统计口径。A07 单独计算 V2 的通过批次，不能直接换算。
 - 仅提交脱敏的业务规则、代码、测试及交付结论。聊天全文、原始办公附件、真实身份、业务数据、凭据和内部部署参数不在本目录同步范围内。
+
+- B02.3-4 项目硬件登记表单与候选查询，见 [交接记录](../../HANDOFF.md)。公开环境保持只读，部署和内网验收单独核实。
