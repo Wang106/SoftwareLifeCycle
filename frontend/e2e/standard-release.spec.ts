@@ -229,7 +229,12 @@ async function journey(page: Page, context: BrowserContext, kind: Kind, phase: P
   expect(pendingCandidateIds.length, 'A real target RSC body must still be pending before leaving').toBeGreaterThan(0);
   const lastBeforeNavigationId = Math.max(...beforeNavigation.map(read => read.id));
   if(destination===p.resetPage)await filters.getByRole('link',{name:'Reset',exact:true}).click();
-  else await page.locator('.side a[href="/projects"]').click();
+  else {
+    const projects = page.locator('.side a[href="/projects"]');
+    const dataGroup = page.locator('.side details').filter({has:page.locator('a[href="/projects"]')});
+    if (!await projects.isVisible()) await dataGroup.locator('summary').click();
+    await projects.click();
+  }
   await expect(page).toHaveURL(transport.origin+destination);
   await expect(content.getByRole('heading',{name:destination===p.resetPage?title:'Projects',exact:true,level:1})).toBeVisible();
   if(destination===p.resetPage){await expect(content).toContainText('No releases on this page.');await expect(filters.locator('input[name="q"]')).toHaveValue('');}
