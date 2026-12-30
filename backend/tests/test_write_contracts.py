@@ -2,7 +2,7 @@ import inspect
 
 from app.main import app
 from app.security_roles import ALL_ROLES
-from app.write_contracts import PRIVATE_UPLOAD_CONTRACTS, ASR_COMPONENT_DECLARATION_CONTRACTS, ASR_CREATION_CONTRACTS, WRITE_CONTRACTS, SESSION_CONTROL_CONTRACTS, ADMIN_CONTROL_CONTRACTS, PRODUCTION_APPROVAL_CONTRACTS
+from app.write_contracts import PROJECT_HARDWARE_CONTRACTS, PRIVATE_UPLOAD_CONTRACTS, ASR_COMPONENT_DECLARATION_CONTRACTS, ASR_CREATION_CONTRACTS, WRITE_CONTRACTS, SESSION_CONTROL_CONTRACTS, ADMIN_CONTROL_CONTRACTS, PRODUCTION_APPROVAL_CONTRACTS
 
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -24,7 +24,10 @@ def test_every_registered_write_route_has_exactly_one_reviewed_contract():
     assert not set(ASR_COMPONENT_DECLARATION_CONTRACTS) & (set(WRITE_CONTRACTS) | set(SESSION_CONTROL_CONTRACTS) | set(ADMIN_CONTROL_CONTRACTS) | set(PRODUCTION_APPROVAL_CONTRACTS) | set(ASR_CREATION_CONTRACTS))
     existing = set(ASR_COMPONENT_DECLARATION_CONTRACTS) | set(WRITE_CONTRACTS) | set(SESSION_CONTROL_CONTRACTS) | set(ADMIN_CONTROL_CONTRACTS) | set(PRODUCTION_APPROVAL_CONTRACTS) | set(ASR_CREATION_CONTRACTS)
     assert not set(PRIVATE_UPLOAD_CONTRACTS) & existing
-    assert existing | set(PRIVATE_UPLOAD_CONTRACTS) == registered_write_routes()
+    existing |= set(PRIVATE_UPLOAD_CONTRACTS)
+    assert not set(PROJECT_HARDWARE_CONTRACTS) & existing
+    assert set(PROJECT_HARDWARE_CONTRACTS) == {("POST", "/api/v1/project-hardware-assignments")}
+    assert existing | set(PROJECT_HARDWARE_CONTRACTS) == registered_write_routes()
 
 
 def test_current_write_contracts_remain_non_public_and_explicitly_protected():
