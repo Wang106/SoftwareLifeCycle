@@ -143,5 +143,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
       <div className="content" inert={drawer ? true : undefined}><Localized>{children}</Localized></div>
     </main>
+    <div className="commit-stamp">
+      <Localized>{process.env.NEXT_PUBLIC_SLC_COMMIT_TIME
+        ? <><span><Localized>{'Commit (UTC+8)'}</Localized></span> <code>{process.env.NEXT_PUBLIC_SLC_COMMIT_TIME}</code></>
+        : <Localized>{'Commit time unavailable'}</Localized>}</Localized>
+    </div>
   </div>;
 }
