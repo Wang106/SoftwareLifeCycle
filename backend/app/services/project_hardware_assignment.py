@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models.audit import AuditEvent
-from app.models.bms import BmsHardware, BmsModel, ProjectBms, ProjectBmsHardware
+from app.models.bms import BmsHardware, BmsModel, InternalProject, ProjectBms, ProjectBmsHardware
 from app.models.core import Customer, Project, Supplier
 from app.models.security import ProjectMembership
 from app.services.audit import AuditEventService
@@ -100,3 +100,41 @@ def assign_hardware(db: Session, request, body: AssignHardware):
     except Exception:
         db.rollback()
         raise
+
+
+def candidates(db: Session, request, project_id: UUID, customer_id: UUID, offset: int):
+    """Only unassigned hardware on this project's explicitly mapped models."""
+    try:
+        if settings.read_only_mode or not settings.project_hardware_assignment_enabled:
+            raise HTTPException(403, "hardware_assignment_disabled")
+        actor = PrivateDistributionSelection(db).principal(request)
+        grant = db.scalar(select(ProjectMembership.id)
+            .join(Project, Project.id == ProjectMembership.project_id)
+            .join(Customer, Customer.id == Project.customer_id)
+            .where(ProjectMembership.principal_id == actor.id,
+                   ProjectMembership.role == "PROJECT_ADMIN", ProjectMembership.status == "ACTIVE",
+                   Project.id == project_id, Project.status == "ACTIVE",
+                   Customer.id == customer_id, Customer.status == "ACTIVE").with_for_update())
+        if grant is None:
+            raise HTTPException(404, "assignment_target_unavailable")
+        existing = select(ProjectBmsHardware.id).where(
+            ProjectBmsHardware.project_bms_id == ProjectBms.id,
+            ProjectBmsHardware.hardware_id == BmsHardware.id).exists()
+        rows = db.execute(select(
+            InternalProject.id.label("internal_project_id"), InternalProject.code.label("internal_project_code"),
+            Supplier.id.label("supplier_id"), Supplier.code.label("supplier_code"),
+            Supplier.name.label("supplier_name"), BmsModel.id.label("model_id"),
+            BmsModel.code.label("model_code"), BmsHardware.id.label("hardware_id"),
+            BmsHardware.code.label("hardware_code"))
+            .select_from(ProjectBms)
+            .join(InternalProject, InternalProject.id == ProjectBms.internal_project_id)
+            .join(BmsModel, BmsModel.id == ProjectBms.model_id)
+            .join(Supplier, Supplier.id == BmsModel.supplier_id)
+            .join(BmsHardware, BmsHardware.model_id == BmsModel.id)
+            .where(ProjectBms.project_id == project_id, Supplier.status == "ACTIVE", ~existing)
+            .order_by(InternalProject.code, Supplier.code, BmsModel.code, BmsHardware.code,
+                      ProjectBms.id, BmsHardware.id).offset(offset).limit(26)).mappings().all()
+        return {"project_id": project_id, "customer_id": customer_id,
+                "items": [dict(row) for row in rows[:25]], "has_more": len(rows) > 25}
+    finally:
+        db.rollback()
