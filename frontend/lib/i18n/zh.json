@@ -2784,5 +2784,22 @@
   "Confirm registration": "确认登记",
   "Access or hardware changed. Reopen the project and check the register before submitting again.": "访问权限或硬件信息已变化。请重新打开项目并核对登记记录，再决定是否提交。",
   "Commit (UTC+8)": "提交（北京时间）",
-  "Commit time unavailable": "提交时间未知"
+  "Commit time unavailable": "提交时间未知",
+  "Standard release (SSR)": "标准版发布（SSR）",
+  "Application release (ASR)": "应用版发布（ASR）",
+  "Activity log": "活动日志",
+  "Personal space": "个人空间",
+  "Lifecycle": "生命周期",
+  "Configuration": "配置",
+  "Historical records": "历史记录",
+  "SWLC": "SWLC",
+  "My workspace": "工作台",
+  "Requirements": "需求管理",
+  "Software platform": "软件平台",
+  "Test management": "测试管理",
+  "Issue management": "问题管理",
+  "Release control": "软件受控",
+  "Software distribution": "软件分发",
+  "Master data": "基础资料",
+  "System administration": "系统管理"
 }
