@@ -1,6 +1,6 @@
 'use strict';
 const path = require('node:path');
-const sampleApi = 'https://softwarelifecycle-api-test-bdce.onrender.com';
+const sampleApi = 'https://softwarelifecycle-api-test.onrender.com';
 function validateWorkerConfig(config) {
   if (config.name !== 'softwarelifecycle') throw new Error('Unexpected Worker target');
   if (config.preview_urls !== true) {
@@ -16,6 +16,12 @@ function validateWorkerConfig(config) {
   if (config.vars?.API_BASE_URL !== sampleApi ||
       config.routes?.length !== 1 || config.routes[0].pattern !== 'softwarelifecycle.whf969.com' ||
       config.routes[0].custom_domain !== true) throw new Error('Unexpected production API/domain');
+  for (const feature of ['REQUEST_CHAIN','INTAKE','ASSEMBLY']) {
+    if (config.vars[feature + '_SUBMISSION_MODE'] !== 'disabled' ||
+        config.vars[feature + '_APPROVED_API_BASE_URL'] !== sampleApi) {
+      throw new Error('Public demo requires disabled submissions and the current sample API');
+    }
+  }
   if (config.assets?.binding !== 'ASSETS' ||
       !config.assets.directory?.replaceAll('\\', '/').endsWith('.open-next/assets') ||
       !config.main?.replaceAll('\\', '/').endsWith('.open-next/worker.js')) {
