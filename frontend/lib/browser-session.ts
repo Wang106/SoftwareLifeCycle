@@ -1429,3 +1429,18 @@ export async function executeAssemblyCommand(config:SessionConfig,cookie:string|
   const receipt=projectAssemblyReceipt(result.value,command);
   return receipt?{status:200,value:receipt}:{status:502,value:{error:'outcome_unknown'}};
 }
+
+/** No private credential or unvalidated response crosses the server boundary. */
+export async function readProjectHardware(config: SessionConfig, cookie: string | undefined,
+  project: string, customer: string, offset: number, fetcher: typeof fetch = fetch) {
+  const { hardwarePath, parseHardware } = await import('./project-hardware');
+  const path = hardwarePath(project, customer, offset);
+  if (!path) return { state: 'unavailable' } as const;
+  if (!await resolveSession(config, cookie, fetcher)) return { state: 'signin' } as const;
+  const envelope = await openCookie(config, SESSION_COOKIE, cookie) as Envelope | null;
+  if (!envelope) return { state: 'signin' } as const;
+  const response = await privateRequest(config, path, envelope.token, fetcher, {}, envelope.sid, 131072);
+  if (response?.status === 401) return { state: 'signin' } as const;
+  const page = response?.status === 200 ? parseHardware(response.value, project, customer) : null;
+  return page ? { state: 'ready', ...page } as const : { state: 'unavailable' } as const;
+}
