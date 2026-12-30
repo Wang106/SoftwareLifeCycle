@@ -69,3 +69,23 @@ a.createcard:focus-visible,.createbrowse:focus-visible{outline:2px solid #2563eb
 .commit-stamp code{font:11px/16px ui-monospace,monospace;white-space:nowrap;color:#f1f5f9}
 @media(max-width:900px){.shell .main{padding-bottom:calc(38px + env(safe-area-inset-bottom,0px))}.commit-stamp{border-radius:0 8px 0 0}}
 @media print{.commit-stamp{display:none}}
+
+/* A02 workspace rail and shared mobile drawer */
+.shell,.shell .side{background:#fff}
+.shell .side{color:#43536c;border-right:1px solid #e1e7f0;padding-inline:14px}
+.side .brand{display:flex;align-items:center;gap:11px;color:#182a47;padding:0 10px 12px;letter-spacing:.02em}
+.side .brand svg{width:34px;height:34px}
+.side .brand span{color:#64748b;font-size:11px;letter-spacing:.04em;margin-top:1px}
+.side .nav small{color:#667792;margin:20px 13px 7px;font-size:11px;letter-spacing:.08em}
+.nav .nav-primary,.nav summary{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;min-height:43px;padding:10px 12px;cursor:pointer;border-radius:8px;margin:2px 0}
+.nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav summary::-webkit-details-marker{display:none}
+.nav summary::after{content:"";margin-left:auto;margin-right:4px;width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(-45deg)}
+.nav details[open]>summary::after{transform:rotate(45deg)}
+.nav details a{font-size:13px;padding:8px 8px 8px 42px}
+.side .nav a:hover,.nav summary:hover{background:#f3f6fb;color:#1e4293}
+.side .nav a[aria-current="page"],.nav details:has(a[aria-current="page"])>summary{color:#2054c8;background:#eaf1ff;font-weight:700}
+.nav details a[aria-current="page"]{box-shadow:inset 3px 0 #2966ea}
+.nav :is(summary,a):focus-visible{outline:2px solid #2966ea;outline-offset:-2px}
+.commit-stamp{background:#fff;color:#52627a;border:1px solid #e1e7f0;border-left:none;border-bottom:none}
+.commit-stamp code{color:#263b5b}
