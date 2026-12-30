@@ -37,3 +37,18 @@ test('repository-root Wrangler config supports the actual Workers Builds Preview
   assert.ok(root.assets.directory.replaceAll('\\','/') === 'frontend/.open-next/assets');
   assert.throws(()=>validateWorkerConfig({...root,previews:undefined}),/explicit API_BASE_URL/);
 });
+
+test('both demo configurations reject stale origins and public submissions',()=>{
+  const stale='https://softwarelifecycle-api-test-bdce.onrender.com';
+  const root=readWorkerConfig(require('node:path').resolve(__dirname,'../../wrangler.jsonc'));
+  for(const target of [root,config]){
+    const override=changes=>({...target,vars:{...target.vars,...changes}});
+    assert.equal(target.vars.API_BASE_URL,'https://softwarelifecycle-api-test.onrender.com');
+    assert.throws(()=>validateWorkerConfig(override({API_BASE_URL:stale})),/production API/);
+    assert.throws(()=>validateWorkerConfig({...target,previews:{vars:{API_BASE_URL:stale}}}),/explicit API/);
+    for(const area of ['REQUEST_CHAIN','INTAKE','ASSEMBLY']){
+      assert.throws(()=>validateWorkerConfig(override({[area+'_SUBMISSION_MODE']:'enabled'})),/disabled submissions/);
+      assert.throws(()=>validateWorkerConfig(override({[area+'_APPROVED_API_BASE_URL']:stale})),/current sample API/);
+    }
+  }
+});
