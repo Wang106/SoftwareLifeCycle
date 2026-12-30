@@ -6,15 +6,15 @@
   "compatibility_date": "2026-09-28",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
-    "API_BASE_URL": "https://softwarelifecycle-api-test-bdce.onrender.com",
-    "REQUEST_CHAIN_SUBMISSION_MODE": "enabled",
-    "REQUEST_CHAIN_APPROVED_API_BASE_URL": "https://softwarelifecycle-api-test-bdce.onrender.com",
+    "API_BASE_URL": "https://softwarelifecycle-api-test.onrender.com",
+    "REQUEST_CHAIN_SUBMISSION_MODE": "disabled",
+    "REQUEST_CHAIN_APPROVED_API_BASE_URL": "https://softwarelifecycle-api-test.onrender.com",
     "REQUEST_CHAIN_APPROVED_APP_ORIGIN": "https://softwarelifecycle.whf969.com",
-    "INTAKE_SUBMISSION_MODE": "enabled",
-    "INTAKE_APPROVED_API_BASE_URL": "https://softwarelifecycle-api-test-bdce.onrender.com",
+    "INTAKE_SUBMISSION_MODE": "disabled",
+    "INTAKE_APPROVED_API_BASE_URL": "https://softwarelifecycle-api-test.onrender.com",
     "INTAKE_APPROVED_APP_ORIGIN": "https://softwarelifecycle.whf969.com",
-    "ASSEMBLY_SUBMISSION_MODE": "enabled",
-    "ASSEMBLY_APPROVED_API_BASE_URL": "https://softwarelifecycle-api-test-bdce.onrender.com",
+    "ASSEMBLY_SUBMISSION_MODE": "disabled",
+    "ASSEMBLY_APPROVED_API_BASE_URL": "https://softwarelifecycle-api-test.onrender.com",
     "ASSEMBLY_APPROVED_APP_ORIGIN": "https://softwarelifecycle.whf969.com"
   },
   "routes": [
@@ -35,7 +35,7 @@
   },
   "previews": {
     "vars": {
-      "API_BASE_URL": "https://softwarelifecycle-api-test-bdce.onrender.com"
+      "API_BASE_URL": "https://softwarelifecycle-api-test.onrender.com"
     }
   }
 }

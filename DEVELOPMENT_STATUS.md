@@ -1,3 +1,9 @@
+## OPS-01 — Restore the read-only demo API — 2026-12-30
+
+Base 5a14e522bc5b7301d7eab1430e1aa31f2524fcac (#294). Implementation through 658e3a0b7ab4b2eb976fe0664976275aaa39a783 on feature/restore-readonly-demo-origin. Replacement free PostgreSQL bound internally in Render, public database ingress remains blocked. API live on that base with READ_ONLY_MODE=true and 20 demo releases imported. Free instance expires 2027-01-29. No production data or identity grants.
+
+Both Worker configs now target the verified Render service. Explicitly disable request-chain, intake and assembly submissions on the public demo. Preflight and regression tests reject stale origins and re-enabled public submission flags. Local Node checks passed for both JSON configurations and negative cases. See PR for CI and provider evidence. No independent Actions run found on #294 main. Verify current main on Render and Cloudflare separately, then resume private hardware registration acceptance. No progress credit for infrastructure recovery.
+
 ## B02.3-4 project hardware registration UI — 2026-12-30
 
 Base a14b2784db2ba6a3923361d40d29dea0e77a1a35 (#293), feature/b02-hardware-registration-form implementation through a8fd90c1652522dd7645d08eca3ce393d54d78c6. Scoped candidate lookup and private bilingual registration on the project hardware page. Both assignment switches default off. Enable PROJECT_HARDWARE_ASSIGNMENT_MODE=enabled on the private frontend only with private distribution selection, approved origins, working sessions and backend project_hardware_assignment_enabled. PROJECT_ADMIN required for candidates and writes. No new model creation or release authority. Ambiguous submissions retain the exact request for retry within the page.
