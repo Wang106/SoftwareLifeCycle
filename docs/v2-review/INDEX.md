@@ -19,11 +19,12 @@
 | 批次 | 实现证据 | 尚需验证或补充 |
 |---|---|---|
 | B01 | [#288](https://github.com/Wang106/SoftwareLifeCycle/pull/288) 导航分组与历史深链 | 三种指定视口的视觉验收 |
-| B02.1 | [#289](https://github.com/Wang106/SoftwareLifeCycle/pull/289) 五张关系表 | 带历史数据副本升级、软件产品与型号映射 |
+| B02.1 | [#289](https://github.com/Wang106/SoftwareLifeCycle/pull/289) 五张关系表 | 带历史数据副本升级 |
 | B02.2 | [#290](https://github.com/Wang106/SoftwareLifeCycle/pull/290) 按项目范围读取硬件 | 真实身份与内网试点 |
 | B02.3 首包 | [项目硬件页](../../frontend/app/projects/%5Bid%5D/hardware/page.tsx) | 只读。新增、编辑及授权写入仍待实现 |
+| B02.3-2 | [软件产品与型号关联](../../backend/alembic/versions/0037_software_bms.py) · [项目查询](../../backend/app/services/bms_scope.py) | 产品筛选须同时具备项目及软件权限。关联维护页面待开发 |
 
-B02.1 后仓库要求的迁移修订为 [0036_bms_project_scope](../../backend/alembic/versions/0036_bms_project_scope.py)，以 [当前配置](../../backend/app/core/config.py) 和迁移链核实变动。旧记录的 0030、0033、0035 仅反映当时情况。公司实际库版本待现场核对。
+B02.3-2 后仓库要求的迁移修订为 [0037_software_bms](../../backend/alembic/versions/0037_software_bms.py)，以 [当前配置](../../backend/app/core/config.py) 和迁移链核实变动。旧记录的 0030、0033、0035、0036 仅反映当时情况。公司实际库版本待现场核对。
 
 ## 如何核对状态
 
