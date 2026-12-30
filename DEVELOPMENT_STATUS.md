@@ -1,3 +1,9 @@
+## B01 — A02 左侧导航对齐 · 2026-12-30
+
+基于 fe8999d4dac0e5e0d4be4c743deb692409b34d2a (#297)，feature/v2-sidebar-alignment 实现至 fd7d53ed5b64280a7c2a751375855c30c370b4e0。旧版六组平铺菜单与 A02 不一致。按个人空间、生命周期、配置三个分区列出九个一级入口。白色侧栏、蓝色选中态、可展开子项，保留双语、移动抽屉、左下角北京时间、历史深链和现有权限。两项本地导航测试通过。CI、合并、Render 及 Cloudflare 证据见本包 PR。正式 Worker 未独立核实。
+
+需求管理沿用 /changes，问题管理沿用 /issues。软件平台保留矩阵、资源和基线包，标准与应用发布移入软件受控。系统管理当前仅提供活动日志入口。软件版本库、按接收方细分分发、人员权限管理仍需对应业务包验收。无数据模型与审批变更，不提高原有验收百分比。下一包继续 B02 项目硬件会话代理与后端联调。
+
 ## B01 — 北京时间提交标志 · 2026-12-30
 
 基于 b51d701547bb59909cb0898a36d2e71bbc13470e (#296)，分支 feature/beijing-commit-timestamp，实现至 faaf6a06344b53eb246db38fdcc36263791dcc70。全站左下角显示当前构建源码的 Git 提交者时间，固定北京时间 yyyy-mm-dd hh-mm-ss。以构建时 git show -s --format=%ct HEAD 为准。无 Git 历史的镜像构建可传入 --build-arg SLC_COMMIT_EPOCH="$(git show -s --format=%ct HEAD)"。缺失时显示未知，禁止替换成访问或打包时间。

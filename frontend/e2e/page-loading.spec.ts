@@ -42,9 +42,9 @@ test('dashboard streams before data; bounded full prefetch follows; long sidebar
   const activeNavigation = page.locator('.nav a[aria-current="page"]');
   await expect(activeNavigation).toHaveCount(1);
   await expect(activeNavigation).toHaveAttribute('href', '/');
-  await expect(activeNavigation).toHaveCSS('color', 'rgb(147, 197, 253)');
+  await expect(activeNavigation).toHaveCSS('color', 'rgb(32, 84, 200)');
   await activeNavigation.hover();
-  await expect(activeNavigation).toHaveCSS('color', 'rgb(147, 197, 253)');
+  await expect(activeNavigation).toHaveCSS('color', 'rgb(32, 84, 200)');
   await expect(activeNavigation).toHaveCSS('font-weight', '700');
   await expect(page.getByRole('status')).toContainText('正在加载页面数据');
   await expect.poll(() => app.fixture.requests.filter(r => r.path === endpoints.dashboard).length).toBe(1);
@@ -70,13 +70,21 @@ test('dashboard streams before data; bounded full prefetch follows; long sidebar
     })).toBe(true);
   }
   await checkStamp();
+  const topLevel = page.locator('.nav > .nav-primary, .nav > details > summary');
+  await expect(topLevel).toHaveText(['工作台','需求管理','软件平台','测试管理','问题管理','软件受控','软件分发','基础资料','系统管理']);
+  const control = page.locator('.nav details').filter({hasText:'软件受控'});
+  await control.locator('summary').click();
+  await expect(control.locator('a[href="/releases/standard"]')).toBeVisible();
+  await expect(control.locator('a[href="/releases/application"]')).toBeVisible();
+  await control.locator('summary').click();
+  await expect(control.locator('a[href="/releases/application"]')).toBeHidden();
   const side = page.locator('.side');
   await side.evaluate(element => { element.scrollTop = element.scrollHeight; });
   expect(await page.evaluate(() => {
     let node = document.elementFromPoint(8, innerHeight - 2);
     while (node) { const color = getComputedStyle(node).backgroundColor; if (color !== 'rgba(0, 0, 0, 0)' && color !== 'transparent') return color; node = node.parentElement; }
     return 'none';
-  })).toBe('rgb(17, 24, 39)');
+  })).toBe('rgb(255, 255, 255)');
   await expect(page.locator('.sidefoot')).toBeInViewport();
   await info.attach('synthetic-long-sidebar', { body: await page.screenshot(), contentType: 'image/png' });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -91,7 +99,12 @@ test('foreground navigation proceeds while dashboard is held; late dashboard can
   await expect(page.getByRole('status')).toBeVisible();
   await expect(activeNavigation).toHaveAttribute('href', '/');
   await page.evaluate(() => { (window as Window & { sidebarDocumentMarker?: boolean }).sidebarDocumentMarker = true; });
-  await page.locator('.side a[href="/projects"]').click();
+  {
+    const projects = page.locator('.side a[href="/projects"]');
+    const dataGroup = page.locator('.side details').filter({has:page.locator('a[href="/projects"]')});
+    if (!await projects.isVisible()) await dataGroup.locator('summary').click();
+    await projects.click();
+  }
   await expect(activeNavigation).toHaveCount(1);
   await expect(activeNavigation).toHaveAttribute('href', '/projects');
   await expect(page.getByRole('heading', { name: '项目', exact: true })).toBeVisible();

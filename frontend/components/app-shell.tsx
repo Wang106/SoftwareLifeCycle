@@ -21,6 +21,7 @@ export function AppShell({ children, commitTime }: { children: ReactNode; commit
   const appbarRef = useRef<HTMLElement>(null);
   const navId = useId();
   const titleId = useId();
+  const inSection = (...paths: string[]) => paths.some(path => pathname === path || pathname?.startsWith(path + '/'));
   const drawer = open && narrow;
 
   useEffect(() => { setOpen(false); }, [pathname]);
@@ -84,26 +85,53 @@ export function AppShell({ children, commitTime }: { children: ReactNode; commit
   return <div className={drawer ? 'shell nav-open' : 'shell'}>
     <aside ref={asideRef} id={navId} className="side" tabIndex={drawer ? -1 : undefined} role={drawer ? 'dialog' : undefined} aria-modal={drawer ? true : undefined} aria-labelledby={titleId} onClick={onAsideClick}>
       <p id={titleId} className="nav-drawer-title"><Localized>{'Primary navigation'}</Localized></p>
-      <Link allowBackground className="brand" href="/"><Localized>{"SoftwareLifeCycle"}</Localized><span><Localized>{"Automotive Governance"}</Localized></span></Link>
+      <Link allowBackground className="brand" href="/">
+        <svg aria-hidden="true" viewBox="0 0 36 36"><path fill="#2966ea" d="M2 10 18 1 34 10 18 19Z"/><path fill="#6999ff" d="m2 18 5-3 11 6 11-6 5 3-16 9Z"/><path fill="#1b47ba" d="m2 26 5-3 11 6 11-6 5 3-16 9Z"/></svg>
+        <div><Localized>{"SWLC"}</Localized><span><Localized>{"SoftwareLifeCycle"}</Localized></span></div>
+      </Link>
       <nav className="nav">
-        <small><Localized>{"WORKSPACE"}</Localized></small>
-        <Link allowBackground highlightCurrent href="/"><Localized>{"Dashboard"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/changes"><Localized>{"Changes"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/testing/dvp"><Localized>{"Testing / DVP"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/testing/releases"><Localized>{"Test Releases"}</Localized></Link>
-        <small><Localized>{"SOFTWARE PLATFORM"}</Localized></small>
-        <Link allowBackground highlightCurrent href="/releases/standard"><Localized>{"Standard Releases"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/releases/application"><Localized>{"Application Releases"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/releases/matrix"><Localized>{"Release Matrix"}</Localized></Link>
-        <small><Localized>{"ISSUE MANAGEMENT"}</Localized></small>
-        <Link allowBackground highlightCurrent href="/issues"><Localized>{"Issues"}</Localized></Link>
-        <small><Localized>{"ORGANIZATION"}</Localized></small>
-        <Link allowBackground highlightCurrent href="/suppliers"><Localized>{"Suppliers"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/customers"><Localized>{"Customers"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/projects"><Localized>{"Projects"}</Localized></Link>
-        <small><Localized>{"SOFTWARE DISTRIBUTION"}</Localized></small>
-        <Link allowBackground highlightCurrent href="/distribution/deliveries"><Localized>{"Distribution"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/distribution/authorizations"><Localized>{"Authorizations"}</Localized></Link>
+        <small><Localized>{"Personal space"}</Localized></small>
+        <Link allowBackground highlightCurrent className="nav-primary" href="/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><Localized>{"My workspace"}</Localized></Link>
+        <small><Localized>{"Lifecycle"}</Localized></small>
+        <Link allowBackground highlightCurrent className="nav-primary" href="/changes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3 M9 3h6v4H9z M9 12h6 M9 16h4"/></svg><Localized>{"Requirements"}</Localized></Link>
+        <details key={'section-2:'+pathname} open={inSection('/releases/matrix', '/resources', '/baselines')}>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg><Localized>{"Software platform"}</Localized></summary>
+          <Link allowBackground highlightCurrent href="/releases/matrix"><Localized>{"Release Matrix"}</Localized></Link>
+          <Link allowBackground highlightCurrent href="/resources"><Localized>{"Resources"}</Localized></Link>
+          <Link allowBackground highlightCurrent href="/baselines"><Localized>{"Baselines"}</Localized></Link>
+        </details>
+        <details key={'section-3:'+pathname} open={inSection('/testing/releases', '/testing/dvp')}>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6 M10 3v7l-7 10q0 1 2 1h14q2 0 2-1l-7-10V3 M7 15h10"/></svg><Localized>{"Test management"}</Localized></summary>
+          <Link allowBackground highlightCurrent href="/testing/releases"><Localized>{"Test Releases"}</Localized></Link>
+          <Link allowBackground highlightCurrent href="/testing/dvp"><Localized>{"Testing / DVP"}</Localized></Link>
+        </details>
+        <Link allowBackground highlightCurrent className="nav-primary" href="/issues"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v6 M12 17v.1"/></svg><Localized>{"Issue management"}</Localized></Link>
+        <details key={'section-5:'+pathname} open={inSection('/releases/standard', '/releases/application', '/approvals', '/release-decisions')}>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg><Localized>{"Release control"}</Localized></summary>
+          <Link allowBackground highlightCurrent href="/releases/standard"><Localized>{"Standard release (SSR)"}</Localized></Link>
+          <Link allowBackground highlightCurrent href="/releases/application"><Localized>{"Application release (ASR)"}</Localized></Link>
+          <Link allowBackground highlightCurrent href="/approvals"><Localized>{"Approvals"}</Localized></Link>
+          <Link allowBackground highlightCurrent href="/release-decisions"><Localized>{"Release Decisions"}</Localized></Link>
+        </details>
+        <details key={'section-6:'+pathname} open={inSection('/distribution/deliveries', '/distribution/authorizations')}>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10l20-8-8 20-3-9z M11 13L22 2"/></svg><Localized>{"Software distribution"}</Localized></summary>
+          <Link allowBackground highlightCurrent href="/distribution/deliveries"><Localized>{"Distribution"}</Localized></Link>
+          <Link allowBackground highlightCurrent href="/distribution/authorizations"><Localized>{"Authorizations"}</Localized></Link>
+        </details>
+        <small><Localized>{"Configuration"}</Localized></small>
+        <details key={'section-7:'+pathname} open={inSection('/projects', '/customers', '/suppliers', '/intake')}>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6 M4 12a8 3 0 0 0 16 0"/></svg><Localized>{"Master data"}</Localized></summary>
+          <Link allowBackground highlightCurrent href="/projects"><Localized>{"Projects"}</Localized></Link>
+          <Link allowBackground highlightCurrent href="/customers"><Localized>{"Customers"}</Localized></Link>
+          <Link allowBackground highlightCurrent href="/suppliers"><Localized>{"Suppliers"}</Localized></Link>
+          <Link allowBackground highlightCurrent href="/intake"><Localized>{"Organization Intake"}</Localized></Link>
+        </details>
+        <details key={'section-8:'+pathname} open={inSection('/activity')}>
+          <summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10 M3 12h11m4 0h3 M3 18h4m4 0h10 M7 4h4v4H7z M14 10h4v4h-4z M7 16h4v4H7z"/></svg><Localized>{"System administration"}</Localized></summary>
+          <Link allowBackground highlightCurrent href="/activity"><Localized>{"Activity log"}</Localized></Link>
+        </details>
+        <Localized>{inSection('/manufacturing/sites','/deployments','/production/changeovers','/production/batches') &&
+          <small><Localized>{"Historical records"}</Localized></small>}</Localized>
         <Localized>{(pathname === '/manufacturing/sites' || pathname?.startsWith('/manufacturing/sites/')) && (
           <Link allowBackground highlightCurrent href="/manufacturing/sites"><Localized>{"Manufacturing Sites"}</Localized></Link>
         )}</Localized>
@@ -116,15 +144,8 @@ export function AppShell({ children, commitTime }: { children: ReactNode; commit
         <Localized>{(pathname === '/production/batches' || pathname?.startsWith('/production/batches/')) && (
           <Link allowBackground highlightCurrent href="/production/batches"><Localized>{"Production Batches"}</Localized></Link>
         )}</Localized>
-        <small><Localized>{"GOVERNANCE"}</Localized></small>
-        <Link allowBackground highlightCurrent href="/approvals"><Localized>{"Approvals"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/release-decisions"><Localized>{"Release Decisions"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/resources"><Localized>{"Resources"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/activity"><Localized>{"Activity"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/intake"><Localized>{"Organization Intake"}</Localized></Link>
-        <Link allowBackground highlightCurrent href="/baselines"><Localized>{"Baselines"}</Localized></Link>
       </nav>
-      <div className="sidefoot"><Localized>{"V1 · Local First"}</Localized></div>
+      <div className="sidefoot"><Localized>{"SoftwareLifeCycle"}</Localized></div>
     </aside>
     <Localized>{drawer ? <button type="button" className="nav-backdrop" onClick={() => setOpen(false)}><span className="nav-drawer-title"><Localized>{'Dismiss navigation'}</Localized></span></button> : null}</Localized>
     <main className="main">
